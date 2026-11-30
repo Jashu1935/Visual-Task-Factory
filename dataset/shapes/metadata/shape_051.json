@@ -1,0 +1,71 @@
+{
+    "Image ID": "shape_051",
+    "Random Seed": 52,
+    "Total Shapes": 8,
+    "Shapes": [
+        {
+            "Shape": "square",
+            "Color": "red",
+            "Position": [
+                1.5,
+                2
+            ]
+        },
+        {
+            "Shape": "square",
+            "Color": "green",
+            "Position": [
+                1.5,
+                8
+            ]
+        },
+        {
+            "Shape": "triangle",
+            "Color": "red",
+            "Position": [
+                9,
+                5
+            ]
+        },
+        {
+            "Shape": "circle",
+            "Color": "blue",
+            "Position": [
+                4,
+                5
+            ]
+        },
+        {
+            "Shape": "square",
+            "Color": "green",
+            "Position": [
+                6.5,
+                5
+            ]
+        },
+        {
+            "Shape": "circle",
+            "Color": "red",
+            "Position": [
+                9,
+                8
+            ]
+        },
+        {
+            "Shape": "circle",
+            "Color": "red",
+            "Position": [
+                4,
+                2
+            ]
+        },
+        {
+            "Shape": "circle",
+            "Color": "green",
+            "Position": [
+                6.5,
+                8
+            ]
+        }
+    ]
+}
