@@ -1,0 +1,170 @@
+{
+    "Image ID": "chart_035",
+    "Questions": [
+        {
+            "Question ID": "Q001",
+            "Question Type": "maximum_identification",
+            "Question": "Which category or categories have the highest value?",
+            "Answer": [
+                "Alpha"
+            ],
+            "Ground Truth Value": 92
+        },
+        {
+            "Question ID": "Q002",
+            "Question Type": "minimum_identification",
+            "Question": "Which category or categories have the lowest value?",
+            "Answer": [
+                "Delta"
+            ],
+            "Ground Truth Value": 19
+        },
+        {
+            "Question ID": "Q003",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value of Alpha?",
+            "Answer": 92,
+            "Ground Truth Value": 92
+        },
+        {
+            "Question ID": "Q004",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value of Beta?",
+            "Answer": 82,
+            "Ground Truth Value": 82
+        },
+        {
+            "Question ID": "Q005",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value of Gamma?",
+            "Answer": 24,
+            "Ground Truth Value": 24
+        },
+        {
+            "Question ID": "Q006",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value of Delta?",
+            "Answer": 19,
+            "Ground Truth Value": 19
+        },
+        {
+            "Question ID": "Q007",
+            "Question Type": "comparison",
+            "Question": "Is Alpha greater than or equal to Beta?",
+            "Answer": true,
+            "Ground Truth Value": {
+                "Alpha": 92,
+                "Beta": 82
+            }
+        },
+        {
+            "Question ID": "Q008",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Alpha and Beta?",
+            "Answer": 10,
+            "Ground Truth Value": 10
+        },
+        {
+            "Question ID": "Q009",
+            "Question Type": "comparison",
+            "Question": "Is Alpha greater than or equal to Gamma?",
+            "Answer": true,
+            "Ground Truth Value": {
+                "Alpha": 92,
+                "Gamma": 24
+            }
+        },
+        {
+            "Question ID": "Q010",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Alpha and Gamma?",
+            "Answer": 68,
+            "Ground Truth Value": 68
+        },
+        {
+            "Question ID": "Q011",
+            "Question Type": "comparison",
+            "Question": "Is Alpha greater than or equal to Delta?",
+            "Answer": true,
+            "Ground Truth Value": {
+                "Alpha": 92,
+                "Delta": 19
+            }
+        },
+        {
+            "Question ID": "Q012",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Alpha and Delta?",
+            "Answer": 73,
+            "Ground Truth Value": 73
+        },
+        {
+            "Question ID": "Q013",
+            "Question Type": "comparison",
+            "Question": "Is Beta greater than or equal to Gamma?",
+            "Answer": true,
+            "Ground Truth Value": {
+                "Beta": 82,
+                "Gamma": 24
+            }
+        },
+        {
+            "Question ID": "Q014",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Beta and Gamma?",
+            "Answer": 58,
+            "Ground Truth Value": 58
+        },
+        {
+            "Question ID": "Q015",
+            "Question Type": "comparison",
+            "Question": "Is Beta greater than or equal to Delta?",
+            "Answer": true,
+            "Ground Truth Value": {
+                "Beta": 82,
+                "Delta": 19
+            }
+        },
+        {
+            "Question ID": "Q016",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Beta and Delta?",
+            "Answer": 63,
+            "Ground Truth Value": 63
+        },
+        {
+            "Question ID": "Q017",
+            "Question Type": "comparison",
+            "Question": "Is Gamma greater than or equal to Delta?",
+            "Answer": true,
+            "Ground Truth Value": {
+                "Gamma": 24,
+                "Delta": 19
+            }
+        },
+        {
+            "Question ID": "Q018",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Gamma and Delta?",
+            "Answer": 5,
+            "Ground Truth Value": 5
+        },
+        {
+            "Question ID": "Q019",
+            "Question Type": "ranking",
+            "Question": "Arrange the categories in descending order of their values.",
+            "Answer": [
+                "Alpha",
+                "Beta",
+                "Gamma",
+                "Delta"
+            ],
+            "Ground Truth Value": {
+                "Alpha": 92,
+                "Beta": 82,
+                "Gamma": 24,
+                "Delta": 19
+            }
+        }
+    ]
+}

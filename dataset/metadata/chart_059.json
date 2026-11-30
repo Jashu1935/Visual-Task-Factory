@@ -1,0 +1,13 @@
+{
+    "Original_Data": {
+        "Alpha": 24,
+        "Beta": 25,
+        "Gamma": 89,
+        "Delta": 86
+    },
+    "Analysis": {
+        "Max Value": 89,
+        "Min Value": 24,
+        "Highest Category": "Gamma"
+    }
+}
