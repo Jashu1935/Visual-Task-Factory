@@ -1,0 +1,70 @@
+{
+    "Image ID": "spatial_021",
+    "Random Seed": 22,
+    "Total Objects": 7,
+    "Objects": [
+        {
+            "Object ID": "O001",
+            "Shape": "triangle",
+            "Color": "green",
+            "Position": {
+                "X": 9,
+                "Y": 2
+            }
+        },
+        {
+            "Object ID": "O002",
+            "Shape": "circle",
+            "Color": "blue",
+            "Position": {
+                "X": 1.5,
+                "Y": 2
+            }
+        },
+        {
+            "Object ID": "O003",
+            "Shape": "square",
+            "Color": "blue",
+            "Position": {
+                "X": 4,
+                "Y": 8
+            }
+        },
+        {
+            "Object ID": "O004",
+            "Shape": "circle",
+            "Color": "green",
+            "Position": {
+                "X": 9,
+                "Y": 5
+            }
+        },
+        {
+            "Object ID": "O005",
+            "Shape": "circle",
+            "Color": "red",
+            "Position": {
+                "X": 6.5,
+                "Y": 2
+            }
+        },
+        {
+            "Object ID": "O006",
+            "Shape": "square",
+            "Color": "green",
+            "Position": {
+                "X": 4,
+                "Y": 5
+            }
+        },
+        {
+            "Object ID": "O007",
+            "Shape": "triangle",
+            "Color": "red",
+            "Position": {
+                "X": 6.5,
+                "Y": 8
+            }
+        }
+    ]
+}

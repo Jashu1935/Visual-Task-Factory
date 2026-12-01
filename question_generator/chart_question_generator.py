@@ -1,8 +1,8 @@
 import os
 import json
 
-saved_folder_metadata = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\metadata"
-output_folder_metadata = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\questions"
+saved_folder_metadata = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\charts\metadata"
+output_folder_metadata = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\charts\questions"
 os.makedirs(output_folder_metadata,exist_ok=True)
 
 for filename in os.listdir(saved_folder_metadata):

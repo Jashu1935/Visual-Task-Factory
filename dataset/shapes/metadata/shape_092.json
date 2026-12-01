@@ -99,5 +99,15 @@
                 5
             ]
         }
-    ]
+    ],
+    "Shape Counts": {
+        "circle": 2,
+        "square": 4,
+        "triangle": 6
+    },
+    "Color Counts": {
+        "red": 6,
+        "green": 3,
+        "blue": 3
+    }
 }

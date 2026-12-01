@@ -3,8 +3,8 @@ import random
 import json
 import os
 
-output_folder_image = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\images"
-output_folder_metadata = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\metadata"
+output_folder_image = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\charts\images"
+output_folder_metadata = r"C:\Users\jashw\OneDrive\Desktop\Visual Task Factory\Visual-Task-Factory\dataset\charts\metadata"
 
 os.makedirs(output_folder_image,exist_ok=True)
 os.makedirs(output_folder_metadata,exist_ok=True)

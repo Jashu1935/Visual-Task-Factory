@@ -51,5 +51,15 @@
                 5
             ]
         }
-    ]
+    ],
+    "Shape Counts": {
+        "circle": 1,
+        "square": 3,
+        "triangle": 2
+    },
+    "Color Counts": {
+        "red": 0,
+        "green": 3,
+        "blue": 3
+    }
 }

@@ -11,7 +11,6 @@ os.makedirs(output_folder_image,exist_ok=True)
 os.makedirs(output_folder_metadata,exist_ok=True)
 
 random_seed = 1
-random.seed(random_seed)
 
 types = ["circle", "square", "triangle"]
 colors = ["red", "green", "blue"]
@@ -67,6 +66,19 @@ for image_count in range(int(input("Enter no.of images needed: \n"))):
         "Total Shapes": len(records),
         "Shapes": records
     }
+
+    shape_counts = {shape: 0 for shape in types}
+    color_counts = {color: 0 for color in colors}
+
+    for i in metadata["Shapes"]:
+        shape_counts[i["Shape"]] += 1
+        color_counts[i["Color"]] += 1
+
+    assert sum(shape_counts.values()) == len(records)
+    assert sum(color_counts.values()) == len(records)
+
+    metadata["Shape Counts"] = shape_counts
+    metadata["Color Counts"] = color_counts
 
     with open(os.path.join(output_folder_metadata, f"{image_id}.json"), 'w') as file:
         json.dump(metadata, file, indent=4)

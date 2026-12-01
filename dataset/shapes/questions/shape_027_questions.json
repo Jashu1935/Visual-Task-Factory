@@ -1,0 +1,80 @@
+{
+    "Image ID": "shape_027",
+    "Questions": [
+        {
+            "Question ID": "Q001",
+            "Question Type": "shape_counting",
+            "Question": "How many circles are present?",
+            "Answer": 3,
+            "Ground Truth Value": 3
+        },
+        {
+            "Question ID": "Q002",
+            "Question Type": "shape_counting",
+            "Question": "How many squares are present?",
+            "Answer": 2,
+            "Ground Truth Value": 2
+        },
+        {
+            "Question ID": "Q003",
+            "Question Type": "shape_counting",
+            "Question": "How many triangles are present?",
+            "Answer": 1,
+            "Ground Truth Value": 1
+        },
+        {
+            "Question ID": "Q004",
+            "Question Type": "color_counting",
+            "Question": "How many red shapes are present?",
+            "Answer": 4,
+            "Ground Truth Value": 4
+        },
+        {
+            "Question ID": "Q005",
+            "Question Type": "color_counting",
+            "Question": "How many green shapes are present?",
+            "Answer": 1,
+            "Ground Truth Value": 1
+        },
+        {
+            "Question ID": "Q006",
+            "Question Type": "color_counting",
+            "Question": "How many blue shapes are present?",
+            "Answer": 1,
+            "Ground Truth Value": 1
+        },
+        {
+            "Question ID": "Q007",
+            "Question Type": "shapes_identification",
+            "Question": "Which shapes are present?",
+            "Answer": [
+                "circle",
+                "square",
+                "triangle"
+            ],
+            "Ground Truth Value": [
+                "circle",
+                "square",
+                "triangle"
+            ]
+        },
+        {
+            "Question ID": "Q008",
+            "Question Type": "most_frequent_shape",
+            "Question": "Which shape appears most frequently?",
+            "Answer": [
+                "circle"
+            ],
+            "Ground Truth Value": [
+                "circle"
+            ]
+        },
+        {
+            "Question ID": "Q009",
+            "Question Type": "total_shape_counting",
+            "Question": "How many shapes are present altogether?",
+            "Answer": 6,
+            "Ground Truth Value": 6
+        }
+    ]
+}
