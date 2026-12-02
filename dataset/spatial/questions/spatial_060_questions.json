@@ -4,16 +4,16 @@
         {
             "Question ID": "Q001",
             "Question Type": "left_right",
-            "Question": "Which object is immediately to the right of the Blue triangle?",
-            "Answer": "Green triangle",
-            "Ground Truth Value": "O001"
+            "Question": "Which object is immediately to the left of the Red triangle?",
+            "Answer": "Blue square",
+            "Ground Truth Value": "O005"
         },
         {
             "Question ID": "Q002",
             "Question Type": "left_right",
-            "Question": "Which object is immediately to the right of the Blue square?",
-            "Answer": "Red triangle",
-            "Ground Truth Value": "O004"
+            "Question": "Which object is immediately to the right of the Blue triangle?",
+            "Answer": "Red square",
+            "Ground Truth Value": "O007"
         },
         {
             "Question ID": "Q003",
@@ -25,58 +25,58 @@
         {
             "Question ID": "Q004",
             "Question Type": "left_right",
-            "Question": "Which object is immediately to the right of the Red square?",
-            "Answer": "Red circle",
-            "Ground Truth Value": "O003"
+            "Question": "Which object is immediately to the right of the Blue circle?",
+            "Answer": "Green triangle",
+            "Ground Truth Value": "O001"
         },
         {
             "Question ID": "Q005",
             "Question Type": "above_below",
-            "Question": "Which object is immediately above the Blue circle?",
-            "Answer": "Red triangle",
-            "Ground Truth Value": "O004"
+            "Question": "Which object is immediately below the Blue square?",
+            "Answer": "Blue circle",
+            "Ground Truth Value": "O008"
         },
         {
             "Question ID": "Q006",
             "Question Type": "above_below",
             "Question": "Which object is immediately above the Red triangle?",
-            "Answer": "Green square",
-            "Ground Truth Value": "O002"
+            "Answer": "Blue triangle",
+            "Ground Truth Value": "O009"
         },
         {
             "Question ID": "Q007",
             "Question Type": "above_below",
-            "Question": "Which object is immediately below the Red square?",
-            "Answer": "Red triangle",
-            "Ground Truth Value": "O004"
+            "Question": "Which object is immediately above the Blue square?",
+            "Answer": "Green square",
+            "Ground Truth Value": "O002"
         },
         {
             "Question ID": "Q008",
             "Question Type": "above_below",
-            "Question": "Which object is immediately below the Red triangle?",
-            "Answer": "Green triangle",
-            "Ground Truth Value": "O001"
+            "Question": "Which object is immediately above the Green triangle?",
+            "Answer": "Red square",
+            "Ground Truth Value": "O007"
         },
         {
             "Question ID": "Q009",
             "Question Type": "nearest_object",
-            "Question": "Which object is closest to the Blue circle?",
-            "Answer": "Blue square",
-            "Ground Truth Value": "O005"
+            "Question": "Which object is closest to the Blue square?",
+            "Answer": "Red triangle",
+            "Ground Truth Value": "O004"
         },
         {
             "Question ID": "Q010",
             "Question Type": "nearest_object",
-            "Question": "Which object is closest to the Red circle?",
-            "Answer": "Green triangle",
-            "Ground Truth Value": "O001"
+            "Question": "Which object is closest to the Red triangle?",
+            "Answer": "Blue square",
+            "Ground Truth Value": "O005"
         },
         {
             "Question ID": "Q011",
             "Question Type": "nearest_object",
-            "Question": "Which object is closest to the Blue square?",
-            "Answer": "Red triangle",
-            "Ground Truth Value": "O004"
+            "Question": "Which object is closest to the Blue circle?",
+            "Answer": "Blue square",
+            "Ground Truth Value": "O005"
         },
         {
             "Question ID": "Q012",
@@ -88,9 +88,9 @@
         {
             "Question ID": "Q013",
             "Question Type": "farthest_object",
-            "Question": "Which object is farthest from the Red triangle?",
-            "Answer": "Red circle",
-            "Ground Truth Value": "O003"
+            "Question": "Which object is farthest from the Red square?",
+            "Answer": "Blue circle",
+            "Ground Truth Value": "O008"
         },
         {
             "Question ID": "Q014",
@@ -102,72 +102,72 @@
         {
             "Question ID": "Q015",
             "Question Type": "relative_spatial",
-            "Question": "Which object is below and to the right of the Blue square?",
-            "Answer": "Green triangle",
-            "Ground Truth Value": "O001"
+            "Question": "Which object is above and to the right of the Green triangle?",
+            "Answer": "Green circle",
+            "Ground Truth Value": "O006"
         },
         {
             "Question ID": "Q016",
             "Question Type": "relative_spatial",
-            "Question": "Which object is below and to the right of the Blue triangle?",
-            "Answer": "Green triangle",
-            "Ground Truth Value": "O001"
+            "Question": "Which object is below and to the left of the Red triangle?",
+            "Answer": "Blue circle",
+            "Ground Truth Value": "O008"
         },
         {
             "Question ID": "Q017",
             "Question Type": "relative_spatial",
-            "Question": "Which object is below and to the left of the Green circle?",
-            "Answer": "Green triangle",
-            "Ground Truth Value": "O001"
+            "Question": "Which object is above and to the left of the Red triangle?",
+            "Answer": "Green square",
+            "Ground Truth Value": "O002"
         },
         {
             "Question ID": "Q018",
             "Question Type": "relative_spatial",
-            "Question": "Which object is above and to the left of the Red circle?",
-            "Answer": "Blue square",
-            "Ground Truth Value": "O005"
+            "Question": "Which object is below and to the right of the Red square?",
+            "Answer": "Red circle",
+            "Ground Truth Value": "O003"
         },
         {
             "Question ID": "Q019",
             "Question Type": "between",
-            "Question": "Which object is between the Green square and Green circle?",
-            "Answer": "Red square",
-            "Ground Truth Value": "O007"
+            "Question": "Which object is between the Green triangle and Green square?",
+            "Answer": "Red triangle",
+            "Ground Truth Value": "O004"
         },
         {
             "Question ID": "Q020",
             "Question Type": "between",
-            "Question": "Which object is between the Green square and Blue circle?",
-            "Answer": "Blue square",
-            "Ground Truth Value": "O005"
+            "Question": "Which object is between the Red circle and Blue circle?",
+            "Answer": "Green triangle",
+            "Ground Truth Value": "O001"
         },
         {
             "Question ID": "Q021",
             "Question Type": "between",
-            "Question": "Which object is between the Green square and Green circle?",
-            "Answer": "Blue triangle",
-            "Ground Truth Value": "O009"
+            "Question": "Which object is between the Green circle and Blue triangle?",
+            "Answer": "Red square",
+            "Ground Truth Value": "O007"
         },
         {
             "Question ID": "Q022",
+            "Question Type": "spatial_counting",
+            "Question": "How many objects are to the right of the Red triangle?",
+            "Answer": 4,
+            "Ground Truth Value": 4
+        },
+        {
+            "Question ID": "Q023",
             "Question Type": "spatial_counting",
             "Question": "How many objects are to the below of the Red triangle?",
             "Answer": 3,
             "Ground Truth Value": 3
         },
         {
-            "Question ID": "Q023",
-            "Question Type": "spatial_counting",
-            "Question": "How many objects are to the right of the Blue triangle?",
-            "Answer": 4,
-            "Ground Truth Value": 4
-        },
-        {
             "Question ID": "Q024",
             "Question Type": "spatial_counting",
-            "Question": "How many objects are to the below of the Red square?",
-            "Answer": 5,
-            "Ground Truth Value": 5
+            "Question": "How many objects are to the right of the Blue circle?",
+            "Answer": 6,
+            "Ground Truth Value": 6
         }
     ]
 }

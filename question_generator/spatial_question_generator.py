@@ -157,12 +157,23 @@ for filename in os.listdir(saved_folder_metadata):
             left_objects = get_left_objects(reference, objects)
             right_objects = get_right_objects(reference, objects)
 
-            if left_objects:
-                nearest_left = max(left_objects, key=lambda obj: obj["Position"]["X"])
+            # if left_objects:
+            #     nearest_left = max(left_objects, key=lambda obj: obj["Position"]["X"])
+            #     horizontal_candidates.append((reference, nearest_left, "left"))
+
+            # if right_objects:
+            #     nearest_right = min(right_objects, key=lambda obj: obj["Position"]["X"])
+            #     horizontal_candidates.append((reference, nearest_right, "right"))
+
+            same_row_left = [obj for obj in left_objects if obj["Position"]["Y"] == reference["Position"]["Y"]]
+            same_row_right = [obj for obj in right_objects if obj["Position"]["Y"] == reference["Position"]["Y"]]
+
+            if same_row_left:
+                nearest_left = max(same_row_left, key=lambda obj: obj["Position"]["X"])
                 horizontal_candidates.append((reference, nearest_left, "left"))
 
-            if right_objects:
-                nearest_right = min(right_objects, key=lambda obj: obj["Position"]["X"])
+            if same_row_right:
+                nearest_right = min(same_row_right, key=lambda obj: obj["Position"]["X"])
                 horizontal_candidates.append((reference, nearest_right, "right"))
 
         rng.shuffle(horizontal_candidates)
@@ -183,12 +194,23 @@ for filename in os.listdir(saved_folder_metadata):
             above_objects = get_above_objects(reference, objects)
             below_objects = get_below_objects(reference, objects)
 
-            if above_objects:
-                nearest_above = min(above_objects, key=lambda obj: obj["Position"]["Y"])
+            # if above_objects:
+            #     nearest_above = min(above_objects, key=lambda obj: obj["Position"]["Y"])
+            #     vertical_candidates.append((reference, nearest_above, "above"))
+
+            # if below_objects:
+            #     nearest_below = max(below_objects, key=lambda obj: obj["Position"]["Y"])
+            #     vertical_candidates.append((reference, nearest_below, "below"))
+
+            same_column_above = [obj for obj in above_objects if obj["Position"]["X"] == reference["Position"]["X"]]
+            same_column_below = [obj for obj in below_objects if obj["Position"]["X"] == reference["Position"]["X"]]
+
+            if same_column_above:
+                nearest_above = min(same_column_above, key=lambda obj: obj["Position"]["Y"])
                 vertical_candidates.append((reference, nearest_above, "above"))
 
-            if below_objects:
-                nearest_below = max(below_objects, key=lambda obj: obj["Position"]["Y"])
+            if same_column_below:
+                nearest_below = max(same_column_below, key=lambda obj: obj["Position"]["Y"])
                 vertical_candidates.append((reference, nearest_below, "below"))
 
         rng.shuffle(vertical_candidates)
@@ -205,13 +227,25 @@ for filename in os.listdir(saved_folder_metadata):
 
         nearest_candidates = []
 
-        for reference in objects:
+        # for reference in objects:
 
+        #     other_objects = [obj for obj in objects if obj["Object ID"] != reference["Object ID"]]
+
+        #     if other_objects:
+        #         nearest = min(other_objects, key=lambda obj: get_distance(reference, obj))
+        #         nearest_candidates.append((reference, nearest))
+
+        for reference in objects:
+        
             other_objects = [obj for obj in objects if obj["Object ID"] != reference["Object ID"]]
 
             if other_objects:
-                nearest = min(other_objects, key=lambda obj: get_distance(reference, obj))
-                nearest_candidates.append((reference, nearest))
+                distances = [(obj, get_distance(reference, obj)) for obj in other_objects]
+                minimum_distance = min(d for obj, d in distances)
+                nearest_objects = [obj for obj, d in distances if math.isclose(d, minimum_distance)]
+
+                if len(nearest_objects) == 1:
+                    nearest_candidates.append((reference, nearest_objects[0]))
 
         rng.shuffle(nearest_candidates)
 
@@ -223,14 +257,26 @@ for filename in os.listdir(saved_folder_metadata):
 
         farthest_candidates = []
 
-        for reference in objects:
+        # for reference in objects:
 
+        #     other_objects = [obj for obj in objects if obj["Object ID"] != reference["Object ID"]]
+
+        #     if other_objects:
+
+        #         farthest = max(other_objects, key=lambda obj: get_distance(reference, obj))
+        #         farthest_candidates.append((reference, farthest))
+
+        for reference in objects:
+        
             other_objects = [obj for obj in objects if obj["Object ID"] != reference["Object ID"]]
 
             if other_objects:
+                distances = [(obj, get_distance(reference, obj)) for obj in other_objects]
+                maximum_distance = max(d for obj, d in distances)
+                farthest_objects = [obj for obj, d in distances if math.isclose(d, maximum_distance)]
 
-                farthest = max(other_objects, key=lambda obj: get_distance(reference, obj))
-                farthest_candidates.append((reference, farthest))
+                if len(farthest_objects) == 1:
+                    farthest_candidates.append((reference, farthest_objects[0]))
 
         rng.shuffle(farthest_candidates)
 
@@ -242,10 +288,51 @@ for filename in os.listdir(saved_folder_metadata):
 
         relative_candidates = []
 
-        for reference in objects:
+        # for reference in objects:
 
+        #     reference_x = reference["Position"]["X"]
+        #     reference_y = reference["Position"]["Y"]
+
+        #     for target in objects:
+
+        #         if target["Object ID"] == reference["Object ID"]:
+        #             continue
+
+        #         target_x = target["Position"]["X"]
+        #         target_y = target["Position"]["Y"]
+
+        #         if target_x != reference_x and target_y != reference_y:
+
+        #             if target_x > reference_x and target_y > reference_y:
+        #                 direction = "above and to the right"
+        #             elif target_x < reference_x and target_y > reference_y:
+        #                 direction = "above and to the left"
+        #             elif target_x > reference_x and target_y < reference_y:
+        #                 direction = "below and to the right"
+        #             else:
+        #                 direction = "below and to the left"
+
+        #             relative_candidates.append((reference, target, direction))
+
+        # rng.shuffle(relative_candidates)
+        
+        # for reference, target, direction in relative_candidates[:4]:
+
+        #     question = f'Which object is {direction} of the {get_description(reference)}?'
+        #     answer = get_description(target)
+        #     count = add_question(result, count, "relative_spatial", question, answer, target["Object ID"])
+
+        for reference in objects:
+        
             reference_x = reference["Position"]["X"]
             reference_y = reference["Position"]["Y"]
+
+            direction_groups = {
+                "above and to the right": [],
+                "above and to the left": [],
+                "below and to the right": [],
+                "below and to the left": []
+            }
 
             for target in objects:
 
@@ -255,18 +342,19 @@ for filename in os.listdir(saved_folder_metadata):
                 target_x = target["Position"]["X"]
                 target_y = target["Position"]["Y"]
 
-                if target_x != reference_x and target_y != reference_y:
+                if target_x > reference_x and target_y > reference_y:
+                    direction_groups["above and to the right"].append(target)
+                elif target_x < reference_x and target_y > reference_y:
+                    direction_groups["above and to the left"].append(target)
+                elif target_x > reference_x and target_y < reference_y:
+                    direction_groups["below and to the right"].append(target)
+                elif target_x < reference_x and target_y < reference_y:
+                    direction_groups["below and to the left"].append(target)
 
-                    if target_x > reference_x and target_y > reference_y:
-                        direction = "above and to the right"
-                    elif target_x < reference_x and target_y > reference_y:
-                        direction = "above and to the left"
-                    elif target_x > reference_x and target_y < reference_y:
-                        direction = "below and to the right"
-                    else:
-                        direction = "below and to the left"
+            for direction, targets in direction_groups.items():
 
-                    relative_candidates.append((reference, target, direction))
+                if len(targets) == 1:
+                    relative_candidates.append((reference, targets[0], direction))
 
         rng.shuffle(relative_candidates)
 
@@ -286,8 +374,11 @@ for filename in os.listdir(saved_folder_metadata):
 
                 between_objects = get_between_objects(object1, object2, objects)
 
-                for target in between_objects:
-                    between_candidates.append((object1, object2, target))
+                # for target in between_objects:
+                #     between_candidates.append((object1, object2, target))
+
+                if len(between_objects) == 1:
+                    between_candidates.append((object1, object2, between_objects[0]))
 
         rng.shuffle(between_candidates)
 
@@ -328,6 +419,11 @@ for filename in os.listdir(saved_folder_metadata):
             question = f'How many objects are to the {direction} of the {get_description(reference)}?'
             answer = len(matching_objects)
             count = add_question(result, count, "spatial_counting", question, answer, answer)
+
+        assert len(result["Questions"]) <= 24
+
+        question_ids = [q["Question ID"] for q in result["Questions"]]
+        assert len(question_ids) == len(set(question_ids))
 
         output_path = os.path.join(output_folder_questions, f"{image_id}_questions.json")
 
