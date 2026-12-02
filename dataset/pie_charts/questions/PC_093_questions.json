@@ -1,0 +1,209 @@
+{
+    "Image ID": "PC_093",
+    "Questions": [
+        {
+            "Question ID": "Q001",
+            "Question Type": "maximum_identification",
+            "Question": "Which category has the largest contribution?",
+            "Answer": [
+                "Food"
+            ],
+            "Ground Truth Value": [
+                "Food"
+            ],
+            "Referenced Categories": [
+                "Food",
+                "Transport",
+                "Housing",
+                "Education",
+                "Healthcare"
+            ]
+        },
+        {
+            "Question ID": "Q002",
+            "Question Type": "minimum_identification",
+            "Question": "Which category has the smallest contribution?",
+            "Answer": [
+                "Housing"
+            ],
+            "Ground Truth Value": [
+                "Housing"
+            ],
+            "Referenced Categories": [
+                "Food",
+                "Transport",
+                "Housing",
+                "Education",
+                "Healthcare"
+            ]
+        },
+        {
+            "Question ID": "Q003",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value of Food?",
+            "Answer": 79,
+            "Ground Truth Value": 79,
+            "Referenced Categories": [
+                "Food"
+            ]
+        },
+        {
+            "Question ID": "Q004",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value of Transport?",
+            "Answer": 33,
+            "Ground Truth Value": 33,
+            "Referenced Categories": [
+                "Transport"
+            ]
+        },
+        {
+            "Question ID": "Q005",
+            "Question Type": "percentage_retrieval",
+            "Question": "What percentage does Food contribute?",
+            "Answer": 34.35,
+            "Ground Truth Value": 34.35,
+            "Referenced Categories": [
+                "Food"
+            ]
+        },
+        {
+            "Question ID": "Q006",
+            "Question Type": "percentage_retrieval",
+            "Question": "What percentage does Housing contribute?",
+            "Answer": 10.87,
+            "Ground Truth Value": 10.87,
+            "Referenced Categories": [
+                "Housing"
+            ]
+        },
+        {
+            "Question ID": "Q007",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Food and Housing?",
+            "Answer": 54,
+            "Ground Truth Value": 54,
+            "Referenced Categories": [
+                "Food",
+                "Housing"
+            ]
+        },
+        {
+            "Question ID": "Q008",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between Transport and Education?",
+            "Answer": 12,
+            "Ground Truth Value": 12,
+            "Referenced Categories": [
+                "Transport",
+                "Education"
+            ]
+        },
+        {
+            "Question ID": "Q009",
+            "Question Type": "pairwise_comparison",
+            "Question": "Does Transport contribute more than Education?",
+            "Answer": "No",
+            "Ground Truth Value": "No",
+            "Referenced Categories": [
+                "Transport",
+                "Education"
+            ]
+        },
+        {
+            "Question ID": "Q010",
+            "Question Type": "pairwise_comparison",
+            "Question": "Does Food contribute more than Healthcare?",
+            "Answer": "Yes",
+            "Ground Truth Value": "Yes",
+            "Referenced Categories": [
+                "Food",
+                "Healthcare"
+            ]
+        },
+        {
+            "Question ID": "Q011",
+            "Question Type": "ranking",
+            "Question": "Arrange the categories in descending order of contribution.",
+            "Answer": [
+                "Food",
+                "Healthcare",
+                "Education",
+                "Transport",
+                "Housing"
+            ],
+            "Ground Truth Value": [
+                "Food",
+                "Healthcare",
+                "Education",
+                "Transport",
+                "Housing"
+            ],
+            "Referenced Categories": [
+                "Food",
+                "Transport",
+                "Housing",
+                "Education",
+                "Healthcare"
+            ]
+        },
+        {
+            "Question ID": "Q012",
+            "Question Type": "total_calculation",
+            "Question": "What is the total value represented by the pie chart?",
+            "Answer": 230,
+            "Ground Truth Value": 230,
+            "Referenced Categories": [
+                "Food",
+                "Transport",
+                "Housing",
+                "Education",
+                "Healthcare"
+            ]
+        },
+        {
+            "Question ID": "Q013",
+            "Question Type": "percentage_comparison",
+            "Question": "What is the absolute percentage-point difference between Food and Healthcare?",
+            "Answer": 13.48,
+            "Ground Truth Value": 13.48,
+            "Referenced Categories": [
+                "Food",
+                "Healthcare"
+            ]
+        },
+        {
+            "Question ID": "Q014",
+            "Question Type": "percentage_comparison",
+            "Question": "What is the absolute percentage-point difference between Housing and Transport?",
+            "Answer": 3.48,
+            "Ground Truth Value": 3.48,
+            "Referenced Categories": [
+                "Housing",
+                "Transport"
+            ]
+        },
+        {
+            "Question ID": "Q015",
+            "Question Type": "combined_contribution",
+            "Question": "What is the combined percentage contribution of Food and Transport?",
+            "Answer": 48.7,
+            "Ground Truth Value": 48.7,
+            "Referenced Categories": [
+                "Food",
+                "Transport"
+            ]
+        },
+        {
+            "Question ID": "Q016",
+            "Question Type": "combined_contribution",
+            "Question": "What is the combined percentage contribution of Housing and Education?",
+            "Answer": 30.44,
+            "Ground Truth Value": 30.44,
+            "Referenced Categories": [
+                "Housing",
+                "Education"
+            ]
+        }
+    ]
+}
