@@ -1,0 +1,29 @@
+{
+    "Image ID": "PC_014",
+    "Random Seed": 15,
+    "Total Categories": 5,
+    "Data": {
+        "Food": 36,
+        "Transport": 11,
+        "Housing": 76,
+        "Education": 14,
+        "Healthcare": 30
+    },
+    "Total Value": 167,
+    "Percentages": {
+        "Food": 21.56,
+        "Transport": 6.59,
+        "Housing": 45.51,
+        "Education": 8.38,
+        "Healthcare": 17.96
+    },
+    "Maximum Value": 76,
+    "Minimum Value": 11,
+    "Highest Categories": [
+        "Housing"
+    ],
+    "Lowest Categories": [
+        "Transport"
+    ],
+    "Image Filename": "PC_014.png"
+}

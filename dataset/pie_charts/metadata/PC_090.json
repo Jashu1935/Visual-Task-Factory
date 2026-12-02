@@ -1,0 +1,29 @@
+{
+    "Image ID": "PC_090",
+    "Random Seed": 91,
+    "Total Categories": 5,
+    "Data": {
+        "Food": 20,
+        "Transport": 85,
+        "Housing": 32,
+        "Education": 97,
+        "Healthcare": 96
+    },
+    "Total Value": 330,
+    "Percentages": {
+        "Food": 6.06,
+        "Transport": 25.76,
+        "Housing": 9.7,
+        "Education": 29.39,
+        "Healthcare": 29.09
+    },
+    "Maximum Value": 97,
+    "Minimum Value": 20,
+    "Highest Categories": [
+        "Education"
+    ],
+    "Lowest Categories": [
+        "Food"
+    ],
+    "Image Filename": "PC_090.png"
+}

@@ -1,0 +1,30 @@
+{
+    "Image ID": "PC_045",
+    "Random Seed": 46,
+    "Total Categories": 5,
+    "Data": {
+        "Food": 19,
+        "Transport": 61,
+        "Housing": 15,
+        "Education": 85,
+        "Healthcare": 85
+    },
+    "Total Value": 265,
+    "Percentages": {
+        "Food": 7.17,
+        "Transport": 23.02,
+        "Housing": 5.66,
+        "Education": 32.08,
+        "Healthcare": 32.08
+    },
+    "Maximum Value": 85,
+    "Minimum Value": 15,
+    "Highest Categories": [
+        "Education",
+        "Healthcare"
+    ],
+    "Lowest Categories": [
+        "Housing"
+    ],
+    "Image Filename": "PC_045.png"
+}

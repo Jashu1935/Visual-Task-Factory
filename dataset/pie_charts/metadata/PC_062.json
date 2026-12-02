@@ -1,0 +1,29 @@
+{
+    "Image ID": "PC_062",
+    "Random Seed": 63,
+    "Total Categories": 5,
+    "Data": {
+        "Food": 66,
+        "Transport": 66,
+        "Housing": 47,
+        "Education": 42,
+        "Healthcare": 71
+    },
+    "Total Value": 292,
+    "Percentages": {
+        "Food": 22.6,
+        "Transport": 22.6,
+        "Housing": 16.1,
+        "Education": 14.38,
+        "Healthcare": 24.32
+    },
+    "Maximum Value": 71,
+    "Minimum Value": 42,
+    "Highest Categories": [
+        "Healthcare"
+    ],
+    "Lowest Categories": [
+        "Education"
+    ],
+    "Image Filename": "PC_062.png"
+}

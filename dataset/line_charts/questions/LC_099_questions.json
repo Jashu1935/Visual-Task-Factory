@@ -1,0 +1,153 @@
+{
+    "Image ID": "LC_099",
+    "Questions": [
+        {
+            "Question ID": "Q001",
+            "Question Type": "maximum_identification",
+            "Question": "Which month has the highest value?",
+            "Answer": [
+                "May"
+            ],
+            "Ground Truth Value": [
+                "May"
+            ],
+            "Referenced Categories": [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June"
+            ]
+        },
+        {
+            "Question ID": "Q002",
+            "Question Type": "minimum_identification",
+            "Question": "Which month has the lowest value?",
+            "Answer": [
+                "January"
+            ],
+            "Ground Truth Value": [
+                "January"
+            ],
+            "Referenced Categories": [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June"
+            ]
+        },
+        {
+            "Question ID": "Q003",
+            "Question Type": "value_retrieval",
+            "Question": "What is the value in March?",
+            "Answer": 68,
+            "Ground Truth Value": 68,
+            "Referenced Categories": [
+                "March"
+            ]
+        },
+        {
+            "Question ID": "Q004",
+            "Question Type": "difference_calculation",
+            "Question": "What is the difference between January and April?",
+            "Answer": 4,
+            "Ground Truth Value": 4,
+            "Referenced Categories": [
+                "January",
+                "April"
+            ]
+        },
+        {
+            "Question ID": "Q005",
+            "Question Type": "pairwise_comparison",
+            "Question": "Is February greater than May?",
+            "Answer": "No",
+            "Ground Truth Value": "No",
+            "Referenced Categories": [
+                "February",
+                "May"
+            ]
+        },
+        {
+            "Question ID": "Q006",
+            "Question Type": "ranking",
+            "Question": "Arrange the months in descending order of values.",
+            "Answer": [
+                "May",
+                "February",
+                "March",
+                "June",
+                "April",
+                "January"
+            ],
+            "Ground Truth Value": [
+                "May",
+                "February",
+                "March",
+                "June",
+                "April",
+                "January"
+            ],
+            "Referenced Categories": [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June"
+            ]
+        },
+        {
+            "Question ID": "Q007",
+            "Question Type": "maximum_increase",
+            "Question": "Between which consecutive months did the largest increase occur?",
+            "Answer": [
+                "April to May"
+            ],
+            "Ground Truth Value": [
+                "April to May"
+            ],
+            "Referenced Categories": [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June"
+            ]
+        },
+        {
+            "Question ID": "Q008",
+            "Question Type": "maximum_decrease",
+            "Question": "Between which consecutive months did the largest decrease occur?",
+            "Answer": [
+                "May to June"
+            ],
+            "Ground Truth Value": [
+                "May to June"
+            ],
+            "Referenced Categories": [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June"
+            ]
+        },
+        {
+            "Question ID": "Q009",
+            "Question Type": "overall_trend",
+            "Question": "Did the value increase or decrease from January to June?",
+            "Answer": "Increased",
+            "Ground Truth Value": "Increased",
+            "Referenced Categories": [
+                "January",
+                "June"
+            ]
+        }
+    ]
+}

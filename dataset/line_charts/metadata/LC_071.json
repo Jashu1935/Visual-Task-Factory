@@ -1,0 +1,22 @@
+{
+    "Image ID": "LC_071",
+    "Random Seed": 72,
+    "Total Categories": 6,
+    "Data": {
+        "January": 19,
+        "February": 86,
+        "March": 33,
+        "April": 54,
+        "May": 99,
+        "June": 79
+    },
+    "Maximum Value": 99,
+    "Minimum Value": 19,
+    "Highest Category": [
+        "May"
+    ],
+    "Lowest Category": [
+        "January"
+    ],
+    "Image Filename": "LC_071.png"
+}

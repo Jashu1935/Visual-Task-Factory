@@ -1,0 +1,29 @@
+{
+    "Image ID": "PC_033",
+    "Random Seed": 34,
+    "Total Categories": 5,
+    "Data": {
+        "Food": 77,
+        "Transport": 55,
+        "Housing": 84,
+        "Education": 13,
+        "Healthcare": 39
+    },
+    "Total Value": 268,
+    "Percentages": {
+        "Food": 28.73,
+        "Transport": 20.52,
+        "Housing": 31.34,
+        "Education": 4.85,
+        "Healthcare": 14.55
+    },
+    "Maximum Value": 84,
+    "Minimum Value": 13,
+    "Highest Categories": [
+        "Housing"
+    ],
+    "Lowest Categories": [
+        "Education"
+    ],
+    "Image Filename": "PC_033.png"
+}
