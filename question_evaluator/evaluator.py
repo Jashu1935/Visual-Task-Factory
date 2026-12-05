@@ -39,10 +39,10 @@ GPT_Model = "gpt-5.5"
 Gemini_Model = "gemini-3.8-flash"
 
 Enable_Open_Source = True
-Enable_GPT = True
-Enable_Gemini = True
+Enable_GPT = False
+Enable_Gemini = False
 
-Max_Ques_Per_Dataset = 1
+Max_Images_Per_Dataset = 1
 Temperature = 0
 
 Image_Extens = [".png", ".jpg", ".jpeg", ".webp"]
@@ -230,7 +230,8 @@ def evaluate_ollama(model_id, image_path, prompt):
         }],
         options={
             "temperature": Temperature
-        }
+        },
+        keep_alive="5m"
     )
 
     answer = responce.message.content
@@ -252,7 +253,7 @@ def evaluate_gpt(image_path, prompt):
     if mime_type is None:
         mime_type = "image/png"
 
-    image_data = (f"data:{mime_type};base64;{encoded_image}")
+    image_data = (f"data:{mime_type};base64,{encoded_image}")
     responce = openai_client.responses.create(
         model = GPT_Model,
         input=[{
@@ -416,47 +417,104 @@ def run_evaluation():
 
         records = load_dataset(dataset_type)
 
-        if Max_Ques_Per_Dataset is not None:
-            records = records[:Max_Ques_Per_Dataset]
+        image_groups = {}
 
         for record in records:
+            image_key = (record["image_id"], record["image_path"])
 
-            print("\nImage : ", record["image_id"])
-            print("Question : ", record["question_id"])
-            print("Question Text : ", record["question"])
+            if image_key not in image_groups:
+                image_groups[image_key] = []
+
+            image_groups[image_key].append(record)
+
+        if Max_Images_Per_Dataset is not None:
+            image_groups = dict(list(image_groups.items())[:Max_Images_Per_Dataset])
+
+        # if Max_Ques_Per_Dataset is not None:
+        #     records = records[:Max_Ques_Per_Dataset]
+
+        # for record in records:
+
+        #     print("\nImage : ", record["image_id"])
+        #     print("Question : ", record["question_id"])
+        #     print("Question Text : ", record["question"])
+
+        #     for model_name, model_info in models.items():
+
+        #         model_id = model_info["model_id"]
+        #         unique_key = (record["dataset_type"], record["image_id"], record["question_id"], model_id)
+
+        #         if unique_key in completed:
+        #             print(f"Skipping {model_name}: already completed")
+        #             continue
+
+        #         print(f"\nRunning {model_name}...")
+
+        #         model_result = evaluate_model(model_name, model_info, record)
+
+        #         result = {
+        #             "dataset_type": record["dataset_type"],
+        #             "image_id": record["image_id"],
+        #             "question_id": record["question_id"],
+        #             "image_path": record["image_path"],
+        #             "question": record["question"],
+        #             "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+        #             **model_result
+        #         }
+
+        #         save_result(result)
+        #         new_evaluations += 1
+
+        #         if result["status"] == "success":
+        #             completed.add(unique_key)
+        #             print("Answer : ", result["model_answer"])
+        #             print("Response TIme : ", result["response_time_seconds"], "seconds")
+        #         else:
+        #             print("Error : ", result["error"])
+
+        for image_index, (image_key, image_records) in enumerate(image_groups.items(), start=1):
+
+            image_id, image_path = image_key
+
+            print(f"\nImage {image_index}/{len(image_groups)}")
+            print("Image ID:", image_id)
+            print("Total Questions:", len(image_records))
 
             for model_name, model_info in models.items():
 
-                model_id = model_info["model_id"]
-                unique_key = (record["dataset_type"], record["image_id"], record["question_id"], model_id)
+                for record in image_records:
 
-                if unique_key in completed:
-                    print(f"Skipping {model_name}: already completed")
-                    continue
+                    model_id = model_info["model_id"]
+                    unique_key = (record["dataset_type"], record["image_id"], record["question_id"], model_id)
 
-                print(f"\nRunning {model_name}...")
+                    if unique_key in completed:
+                        print(f"Skipping {model_name}: already completed")
+                        continue
 
-                model_result = evaluate_model(model_name, model_info, record)
+                    print(f"\nRunning {model_name}...")
 
-                result = {
-                    "dataset_type": record["dataset_type"],
-                    "image_id": record["image_id"],
-                    "question_id": record["question_id"],
-                    "image_path": record["image_path"],
-                    "question": record["question"],
-                    "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-                    **model_result
-                }
+                    model_result = evaluate_model(model_name, model_info, record)
 
-                save_result(result)
-                new_evaluations += 1
+                    result = {
+                        "dataset_type": record["dataset_type"],
+                        "image_id": record["image_id"],
+                        "question_id": record["question_id"],
+                        "image_path": record["image_path"],
+                        "question": record["question"],
+                        "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+                        **model_result
+                    }
 
-                if result["status"] == "success":
-                    completed.add(unique_key)
-                    print("Answer : ", result["model_answer"])
-                    print("Response TIme : ", result["response_time_seconds"], "seconds")
-                else:
-                    print("Error : ", result["error"])
+                    save_result(result)
+                    new_evaluations += 1
+
+                    if result["status"] == "success":
+                        completed.add(unique_key)
+                        print("Answer : ", result["model_answer"])
+                        print("Response TIme : ", result["response_time_seconds"], "seconds")
+                    else:
+                        print("Error : ", result["error"])
+
 
     print("\n" + "="*60)
     print("Evaluation Complete")
