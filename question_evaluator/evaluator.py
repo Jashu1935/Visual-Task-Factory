@@ -1,526 +1,1422 @@
-import os
 import json
-import time
-import base64
-import mimetypes
-
+import re
+import csv
 from pathlib import Path
-from dotenv import load_dotenv
+from collections import defaultdict
 
-import ollama
-from openai import OpenAI
-from google import genai
-from google.genai import types
+
+# ============================================================
+# 1. PROJECT PATHS
+# ============================================================
 
 Parent_Dir = Path(__file__).resolve().parent.parent
+
 Dataset_Dir = Parent_Dir / "dataset"
-Module_Dir = Path(__file__).resolve().parent
-Results_Dir = Module_Dir / "results"
+
+Models_Results = (
+    Parent_Dir / "models" / "responses" / "model_responses.jsonl"
+)
+
+Evaluator_Dir = Path(__file__).resolve().parent
+
+Results_Dir = Evaluator_Dir / "results"
 Results_Dir.mkdir(parents=True, exist_ok=True)
 
-Output_File = Results_Dir / "model_responces.jsonl"
+Verified_Results_File = Results_Dir / "verified_results.jsonl"
+Summary_File = Results_Dir / "evaluation_summary.json"
+Missing_Answers_File = Results_Dir / "missing_ground_truth.jsonl"
 
-Dataset_Folds = {
+
+# ============================================================
+# 2. DATASET FOLDERS
+# ============================================================
+
+Dataset_Folders = {
     "bar_charts": "bar_charts",
     "shapes": "shapes",
     "spatial": "spatial",
     "line_charts": "line_charts",
-    "pie_charts": "pie_charts" 
+    "pie_charts": "pie_charts"
 }
 
-Open_Source_Models = {
-    "Qwen2.5-VL": "qwen2.5vl:3b",
-    "Granite-Vision": "granite3.2-vision:2b",
-    "MiniCPM-V": "minicpm-v",
-    "LLaVA": "llava:7b"
-}
 
-GPT_Model = "gpt-5.5"
-Gemini_Model = "gemini-3.8-flash"
+# ============================================================
+# 3. POSSIBLE JSON FIELD NAMES
+# ============================================================
 
-Enable_Open_Source = True
-Enable_GPT = False
-Enable_Gemini = False
+Question_ID_Fields = [
+    "Question ID", "question_id", "Question_ID", "id"
+]
 
-Max_Images_Per_Dataset = 1
-Temperature = 0
+Image_ID_Fields = [
+    "Image ID", "image_id", "Image_ID"
+]
 
-Image_Extens = [".png", ".jpg", ".jpeg", ".webp"]
+Question_Fields = [
+    "Question", "question", "query"
+]
 
-load_dotenv(Module_Dir / ".env")
-OpenAI_API_Key = os.getenv("OPEN_AI_KEY")
-Gemini_API_Key = os.getenv("GEMINI_API_KEY")
+Answer_Fields = [
+    "Answer",
+    "Correct Answer",
+    "Expected Answer",
+    "Ground Truth",
+    "answer",
+    "correct_answer",
+    "expected_answer",
+    "ground_truth"
+]
 
-openai_client = None
-gemini_client = None
+Ground_Truth_Value_Fields = [
+    "Ground Truth Value",
+    "ground_truth_value",
+    "Ground_Truth_Value"
+]
 
-if Enable_GPT and OpenAI_API_Key:
-    openai_client = OpenAI(api_key=OpenAI_API_Key)
+Question_Type_Fields = [
+    "Question Type",
+    "question_type",
+    "Type",
+    "type",
+    "category"
+]
 
-if Enable_Gemini and Gemini_API_Key:
-    gemini_client = genai.Client(api_key=Gemini_API_Key)
+Model_Fields = [
+    "model_name", "Model Name", "model", "Model"
+]
+
+Response_Fields = [
+    "model_answer",
+    "model_response",
+    "Model Response",
+    "response",
+    "Response",
+    "answer",
+    "output",
+    "model_responses"
+]
+
+Status_Fields = [
+    "status", "Status"
+]
+
+Response_Time_Fields = [
+    "response_time_seconds",
+    "response_time",
+    "Response Time"
+]
 
 
-def get_enabled_models():
+# ============================================================
+# 4. HELPER FUNCTIONS
+# ============================================================
 
-    models = {}
-
-    if Enable_Open_Source:
-        for name, model_id in Open_Source_Models.items():
-
-            models[name] = {
-                "provider": "ollama",
-                "model_id": model_id
-            }
-
-    if Enable_GPT and openai_client is not None:
-        models["GPT"] = {
-            "provider": "openai",
-            "model_id": GPT_Model
-        }
-
-    if Enable_Gemini and gemini_client is not None:
-        models["Gemini"] = {
-            "provider": "gemini",
-            "model_id": Gemini_Model
-        }
-
-    return models
-
-
-def get_field(data, possible_names):
+def get_field(data, possible_fields):
 
     if not isinstance(data, dict):
         return None
 
-    for name in possible_names:
-        if name in data:
-            return data[name]
+    for field in possible_fields:
 
-    return None
-
-Question_Keys = ["Question"]
-Question_ID_Keys = ["Question ID"]
-Image_ID_Keys = ["Image ID"]
-
-def extract_questions(data, inherited_image_id=None):
-
-    if isinstance(data, list):
-        for item in data:
-            yield from extract_questions(item, inherited_image_id)
-    elif isinstance(data, dict):
-        image_id = (get_field(data, Image_ID_Keys) or inherited_image_id)
-        question_text = get_field(data, Question_Keys)
-
-        if question_text is not None:
-
-            yield{
-                "image_id": image_id,
-                "question_id": get_field(data, Question_ID_Keys),
-                "question": str(question_text)
-            }
-        else:
-            for key in ["questions", "Questions", "questions_list", "qa_pairs"]:
-                if key in data:
-                    yield from extract_questions(data[key], image_id)
-
-def find_image(image_folder, image_id, question_file):
-
-    possible_names = []
-
-    if image_id:
-        possible_names.append(Path(str(image_id)).stem)
-
-    possible_names.append(question_file.stem)
-
-    for name in possible_names:
-        for exten in Image_Extens:
-            image_path = image_folder / (name + exten)
-
-            if image_path.exists():
-                return image_path
+        if field in data and data[field] is not None:
+            return data[field]
 
     return None
 
 
-def load_dataset(dataset_type):
+def clean_id(value):
 
-    folder_name = Dataset_Folds[dataset_type]
-    dataset_folder = Dataset_Dir / folder_name
-    image_folder = dataset_folder / "images"
-    question_folder = dataset_folder / "questions"
+    if value is None:
+        return None
 
-    if not image_folder.exists():
-        print("Image folder not found : ", image_folder)
+    return str(value).strip()
+
+
+def normalize_text(value):
+
+    if value is None:
+        return ""
+
+    value = str(value).lower().strip()
+
+    value = re.sub(r"[^\w\s.\-]", " ", value)
+
+    value = re.sub(r"\s+", " ", value)
+
+    return value.strip()
+
+
+def extract_numeric_values(value):
+
+    if value is None:
         return []
 
-    if not question_folder.exists():
-        print("Question folder not found : ", question_folder)
-        return []
+    pattern = r"[-+]?(?:\d+\.\d+|\d+|\.\d+)"
 
-    records = []
-    question_files = sorted(question_folder.glob("*.json"))
+    return re.findall(pattern, str(value))
 
-    for question_file in question_files:
+
+def extract_answer_segment(text):
+
+    if not isinstance(text, str):
+        return str(text)
+
+    patterns = [
+        r"(?:the\s+)?final\s+answer\s+is\s*[:\-]?\s*(.*)",
+        r"(?:the\s+)?answer\s+is\s*[:\-]?\s*(.*)",
+        r"(?:the\s+)?answer\s*[:\-]\s*(.*)",
+        r"therefore\s*[:,]?\s*(.*)"
+    ]
+
+    for pattern in patterns:
+
+        matches = re.findall(
+            pattern,
+            text,
+            flags=re.IGNORECASE | re.DOTALL
+        )
+
+        if matches:
+            return matches[-1].strip()
+
+    return text.strip()
+
+
+# ============================================================
+# 5. CATEGORY-VALUE EXTRACTION
+# ============================================================
+
+def extract_category_value_pairs(text):
+
+    if not isinstance(text, str):
+        return {}
+
+    pattern = (
+        r"\b([A-Za-z][A-Za-z0-9 _-]*)\s*"
+        r"(?:is|=|:)\s*"
+        r"([-+]?\d+(?:\.\d+)?)"
+    )
+
+    matches = re.findall(
+        pattern,
+        text,
+        flags=re.IGNORECASE
+    )
+
+    pairs = {}
+
+    for category, value in matches:
+
+        category = category.strip().lower()
+
         try:
-            with open(question_file, "r", encoding="utf-8") as file:
-                data = json.load(file)
-        except Exception as error:
-            print("Json reading error : ", question_file.name, error)
+            pairs[category] = float(value)
+
+        except ValueError:
             continue
 
-        questions = list(extract_questions(data))
+    return pairs
 
-        for idx, question_data in enumerate(questions, start=1):
-            # print(question_data)
 
-            image_id = (question_data["image_id"] or question_file.stem)
-            image_path = find_image(image_folder, image_id, question_file)
+def extract_category_order(text, categories):
 
-            if image_path is None:
-                print("Image not found : ", image_id)
+    if not isinstance(text, str):
+        return []
+
+    positions = []
+
+    for category in categories:
+
+        pattern = (
+            r"(?<!\w)"
+            + re.escape(str(category))
+            + r"(?!\w)"
+        )
+
+        matches = list(
+            re.finditer(
+                pattern,
+                text,
+                flags=re.IGNORECASE
+            )
+        )
+
+        if matches:
+
+            positions.append(
+                (matches[0].start(), str(category).lower())
+            )
+
+    positions.sort(key=lambda item: item[0])
+
+    return [
+        category
+        for _, category in positions
+    ]
+
+
+# ============================================================
+# 6. BOOLEAN ANSWER COMPARISON
+# ============================================================
+
+def compare_boolean(expected, predicted):
+
+    predicted_text = extract_answer_segment(
+        str(predicted)
+    ).lower()
+
+    matches = re.findall(
+        r"\b(yes|no|true|false)\b",
+        predicted_text
+    )
+
+    if not matches:
+        return False, "boolean_not_found"
+
+    predicted_boolean = matches[-1] in [
+        "yes",
+        "true"
+    ]
+
+    return (
+        expected == predicted_boolean,
+        "boolean_match"
+    )
+
+
+# ============================================================
+# 7. NUMERIC ANSWER COMPARISON
+# ============================================================
+
+def compare_numeric(
+    expected,
+    predicted,
+    question=None,
+    tolerance=0.01
+):
+
+    try:
+        expected_value = float(expected)
+
+    except (ValueError, TypeError):
+        return False, "invalid_expected_numeric"
+
+    # --------------------------------------------------------
+    # Check category-value pairs first
+    # --------------------------------------------------------
+
+    pairs = extract_category_value_pairs(
+        str(predicted)
+    )
+
+    if question and pairs:
+
+        question_lower = str(question).lower()
+
+        for category, value in pairs.items():
+
+            if re.search(
+                r"(?<!\w)" + re.escape(category) + r"(?!\w)",
+                question_lower
+            ):
+
+                return (
+                    abs(expected_value - value) <= tolerance,
+                    "category_numeric_match"
+                )
+
+    # --------------------------------------------------------
+    # Extract the final answer
+    # --------------------------------------------------------
+
+    answer_segment = extract_answer_segment(
+        str(predicted)
+    )
+
+    numbers = extract_numeric_values(
+        answer_segment
+    )
+
+    # Avoid accepting a matching number from a response
+    # containing several unrelated numerical values.
+
+    if len(numbers) != 1:
+
+        return False, "ambiguous_numeric_response"
+
+    try:
+
+        predicted_value = float(numbers[0])
+
+    except ValueError:
+
+        return False, "invalid_predicted_numeric"
+
+    is_correct = (
+        abs(expected_value - predicted_value) <= tolerance
+    )
+
+    return is_correct, "numeric_match"
+
+
+# ============================================================
+# 8. CATEGORY ANSWER COMPARISON
+# ============================================================
+
+def compare_categories(
+    expected,
+    predicted,
+    question_type
+):
+
+    expected_categories = {
+        normalize_text(category)
+        for category in expected
+    }
+
+    predicted_text = extract_answer_segment(
+        str(predicted)
+    )
+
+    pairs = extract_category_value_pairs(
+        str(predicted)
+    )
+
+    # --------------------------------------------------------
+    # Maximum and minimum identification
+    # --------------------------------------------------------
+
+    if pairs and question_type in [
+        "maximum_identification",
+        "minimum_identification"
+    ]:
+
+        if question_type == "maximum_identification":
+
+            extreme_value = max(pairs.values())
+
+        else:
+
+            extreme_value = min(pairs.values())
+
+        predicted_categories = {
+            category
+            for category, value in pairs.items()
+            if abs(value - extreme_value) <= 0.01
+        }
+
+        return (
+            expected_categories == predicted_categories,
+            "category_value_extreme_match"
+        )
+
+    # --------------------------------------------------------
+    # Direct category identification
+    # --------------------------------------------------------
+
+    predicted_categories = set()
+
+    for category in expected_categories:
+
+        pattern = (
+            r"(?<!\w)"
+            + re.escape(category)
+            + r"(?!\w)"
+        )
+
+        # FIX: Case-insensitive comparison
+
+        if re.search(
+            pattern,
+            predicted_text,
+            flags=re.IGNORECASE
+        ):
+
+            predicted_categories.add(category)
+
+    if predicted_categories == expected_categories:
+
+        return True, "category_set_match"
+
+    return False, "category_mismatch"
+
+
+# ============================================================
+# 9. TIE-AWARE RANKING COMPARISON
+# ============================================================
+
+def compare_ranking(
+    expected,
+    predicted,
+    ground_truth_value
+):
+
+    if not isinstance(expected, list):
+
+        return False, "invalid_ranking_ground_truth"
+
+    expected_categories = [
+        str(category).lower()
+        for category in expected
+    ]
+
+    # --------------------------------------------------------
+    # FALLBACK:
+    # If numerical ground-truth values are unavailable,
+    # use exact ranking order.
+    # --------------------------------------------------------
+
+    if not isinstance(ground_truth_value, dict):
+
+        predicted_order = extract_category_order(
+            str(predicted),
+            expected_categories
+        )
+
+        if predicted_order == expected_categories:
+
+            return True, "exact_ranking_match"
+
+        return False, "ranking_order_mismatch"
+
+    # --------------------------------------------------------
+    # TIE-AWARE RANKING
+    # --------------------------------------------------------
+
+    value_map = {}
+
+    for category, value in ground_truth_value.items():
+
+        try:
+
+            value_map[str(category).lower()] = float(value)
+
+        except (ValueError, TypeError):
+
+            continue
+
+    if not value_map:
+
+        return False, "ranking_values_unavailable"
+
+    if set(expected_categories) != set(value_map):
+
+        return False, "ranking_ground_truth_mismatch"
+
+    predicted_order = extract_category_order(
+        str(predicted),
+        list(value_map.keys())
+    )
+
+    # Every expected category must appear exactly once.
+
+    if len(predicted_order) != len(expected_categories):
+
+        return False, "ranking_category_count_mismatch"
+
+    if set(predicted_order) != set(expected_categories):
+
+        return False, "ranking_category_mismatch"
+
+    predicted_values = [
+        value_map[category]
+        for category in predicted_order
+    ]
+
+    # Descending order; tied values may appear either way.
+
+    is_descending = all(
+        predicted_values[i] >= predicted_values[i + 1]
+        for i in range(len(predicted_values) - 1)
+    )
+
+    if is_descending:
+
+        return True, "tie_aware_ranking_match"
+
+    return False, "ranking_order_mismatch"
+
+
+# ============================================================
+# 10. MAIN ANSWER COMPARISON
+# ============================================================
+
+def compare_answers(
+    expected,
+    predicted,
+    question_type=None,
+    ground_truth_value=None,
+    question=None
+):
+
+    if expected is None or predicted is None:
+
+        return False, "missing_answer"
+
+    if isinstance(predicted, str) and not predicted.strip():
+
+        return False, "empty_answer"
+
+    question_type = (
+        str(question_type).lower().strip()
+        if question_type is not None
+        else ""
+    )
+
+    # --------------------------------------------------------
+    # Boolean comparison
+    # --------------------------------------------------------
+
+    if isinstance(expected, bool):
+
+        return compare_boolean(
+            expected,
+            predicted
+        )
+
+    # --------------------------------------------------------
+    # Ranking comparison
+    # --------------------------------------------------------
+
+    if question_type == "ranking":
+
+        return compare_ranking(
+            expected,
+            predicted,
+            ground_truth_value
+        )
+
+    # --------------------------------------------------------
+    # Multiple-category comparison
+    # --------------------------------------------------------
+
+    if isinstance(expected, list):
+
+        if all(
+            isinstance(item, str)
+            for item in expected
+        ):
+
+            return compare_categories(
+                expected,
+                predicted,
+                question_type
+            )
+
+    # --------------------------------------------------------
+    # Numeric comparison
+    # --------------------------------------------------------
+
+    if isinstance(expected, (int, float)):
+
+        # Percentage tolerance:
+        # 13.92 and 13.9% should be treated as equivalent
+        # within a tolerance of approximately 0.05.
+
+        question_text = (
+            str(question).lower()
+            if question is not None
+            else ""
+        )
+
+        predicted_text = str(predicted).lower()
+
+        is_percentage = (
+            "%" in predicted_text
+            or "percentage" in question_text
+            or "percent" in question_text
+            or "proportion" in question_text
+        )
+
+        tolerance = 0.051 if is_percentage else 0.01
+
+        return compare_numeric(
+            expected,
+            predicted,
+            question,
+            tolerance
+        )
+
+    # --------------------------------------------------------
+    # Text comparison
+    # --------------------------------------------------------
+
+    expected_text = normalize_text(expected)
+
+    predicted_text = normalize_text(
+        extract_answer_segment(str(predicted))
+    )
+
+    if expected_text == predicted_text:
+
+        return True, "exact_match"
+
+    return False, "text_mismatch"
+
+
+# ============================================================
+# 11. LOAD MODEL RESPONSES
+# ============================================================
+
+def load_model_responses():
+
+    records = []
+
+    if not Models_Results.exists():
+
+        raise FileNotFoundError(
+            f"Module 4 result file not found: {Models_Results}"
+        )
+
+    with open(
+        Models_Results,
+        "r",
+        encoding="utf-8"
+    ) as file:
+
+        for line_number, line in enumerate(file, start=1):
+
+            if not line.strip():
                 continue
 
-            question_id = (question_data["question_id"] or f"{question_file.stem}_Q{idx:03d}")
+            try:
 
-            records.append({
-                "dataset_type": dataset_type,
-                "image_id": str(image_id),
-                "question_id": str(question_id),
-                "image_path": str(image_path),
-                "question": question_data["question"]
-            })
+                record = json.loads(line)
 
-    print(f"{dataset_type}: {len(records)} questions loaded")
+                records.append(record)
+
+            except json.JSONDecodeError:
+
+                print(
+                    f"Invalid JSON at line {line_number}. Skipping."
+                )
+
+    print(
+        f"\nTotal model response records loaded: {len(records)}"
+    )
 
     return records
 
-def create_prompt(question):
 
-    prompt = f"""
-        You are participating in a visual reasoning benchmark.
+# ============================================================
+# 12. EXTRACT QUESTION RECORDS FROM JSON
+# ============================================================
 
-        Carefully inspect the given image and answer the
-        question using only information visible in the image.
+def extract_question_records(
+    data,
+    inherited_image_id=None
+):
 
-        Question: {question}
+    extracted = []
 
-        Instructions:
+    if isinstance(data, list):
 
-        1. Analyze the visual information carefully.
-        2. Do not assume missing information.
-        3. Give a concise and direct answer.
-        4. If the answer cannot be determined, state that clearly.
-        5. Do not invent values or relationships.
+        for item in data:
 
-        Return only your answer.
-        """
+            extracted.extend(
+                extract_question_records(
+                    item,
+                    inherited_image_id
+                )
+            )
 
-    return prompt
+    elif isinstance(data, dict):
 
+        current_image_id = get_field(
+            data,
+            Image_ID_Fields
+        )
 
-def evaluate_ollama(model_id, image_path, prompt):
+        if current_image_id is None:
 
-    responce = ollama.chat(
-        model = model_id,
-        messages = [{
-            "role": "user",
-            "content": prompt,
-            "images": [str(image_path)]
-        }],
-        options={
-            "temperature": Temperature
-        },
-        keep_alive="5m"
-    )
+            current_image_id = inherited_image_id
 
-    answer = responce.message.content
-    usage = {
-        "input_tokens": getattr(responce, "prompt_eval_count", None),
-        "output_tokens": getattr(responce, "eval_count", None)
-    }
+        question_id = get_field(
+            data,
+            Question_ID_Fields
+        )
 
-    return answer, usage
+        question_text = get_field(
+            data,
+            Question_Fields
+        )
 
-def evaluate_gpt(image_path, prompt):
+        if question_id is not None and question_text is not None:
 
-    with open(image_path, "rb") as file:
-        image_bytes = file.read()
+            question_record = data.copy()
 
-    encoded_image = base64.b64encode(image_bytes).decode("utf-8")
-    mime_type, _ = mimetypes.guess_type(str(image_path))
+            question_record["__inherited_image_id"] = (
+                current_image_id
+            )
 
-    if mime_type is None:
-        mime_type = "image/png"
+            extracted.append(question_record)
 
-    image_data = (f"data:{mime_type};base64,{encoded_image}")
-    responce = openai_client.responses.create(
-        model = GPT_Model,
-        input=[{
-            "role": "user",
-            "content": [
-                {
-                    "type": "input_text",
-                    "text": prompt
-                },
-                {
-                    "type": "input_image",
-                    "image_url": image_data
-                }
-            ]
-        }]
-    )
-
-    answer = responce.output_text
-    usage = {
-        "input_tokens": None,
-        "output_tokens": None
-    }
-
-    if responce.usage:
-        usage["input_tokens"] = (responce.usage.input_tokens)
-        usage["output_tokens"] = (responce.usage.output_tokens)
-
-    return answer, usage
-
-def evaluate_gemini(image_path, prompt):
-
-    mime_type, _ = mimetypes.guess_type(str(image_path))
-
-    if mime_type is None:
-        mime_type = "image/png"
-
-    with open(image_path, "rb") as file:
-        image_bytes = file.read()
-
-    image_part = types.Part.from_bytes(data=image_bytes, mime_type=mime_type)
-    responce = gemini_client.models.generate_content(
-        model = Gemini_Model,
-        contents = [prompt, image_part],
-        config = types.GenerateContentConfig(temperature=Temperature)
-    )
-
-    answer = responce.text or ""
-    usage = {
-        "input_tokens": None,
-        "output_tokens": None
-    }
-
-    if responce.usage_metadata:
-        usage["input_tokens"] = getattr(responce.usage_metadata, "prompt_token_count", None)
-        usage["output_tokens"] = getattr(responce.usage_metadata, "candidates_token_count", None)
-
-    return answer, usage
-
-def evaluate_model(model_name, model_info, record):
-
-    provider = model_info["provider"]
-    model_id = model_info["model_id"]
-    image_path = record["image_path"]
-
-    prompt = create_prompt(record["question"])
-    start_time = time.perf_counter()
-
-    try:
-        if provider == "ollama":
-            answer, usage = evaluate_ollama(model_id, image_path, prompt)
-        elif provider == "openai":
-            answer, usage = evaluate_gpt(image_path, prompt)
-        elif provider == "gemini":
-            answer, usage = evaluate_gemini(image_path, prompt)
         else:
-            raise ValueError(f"Unknown provider : {provider}")
 
-        response_time = round(time.perf_counter() - start_time, 3)
+            for value in data.values():
 
-        return {
-            "model_name": model_name,
-            "model_id": model_id,
-            "provider": provider,
-            "model_answer": answer.strip(),
-            "response_time_seconds": response_time,
-            "input_tokens": usage["input_tokens"],
-            "output_tokens": usage["output_tokens"],
-            "status": "success",
-            "error": None
-        }
-    except Exception as error:
+                if isinstance(value, (dict, list)):
 
-        response_time = round(time.perf_counter() - start_time, 3)
+                    extracted.extend(
+                        extract_question_records(
+                            value,
+                            current_image_id
+                        )
+                    )
 
-        return {
-            "model_name": model_name,
-            "model_id": model_id,
-            "provider": provider,
-            "model_answer": None,
-            "response_time_seconds": response_time,
-            "input_tokens": None,
-            "output_tokens": None,
-            "status": "error",
-            "error": str(error)
-        }
+    return extracted
 
-def load_completed_records():
 
-    completed = set()
+# ============================================================
+# 13. LOAD GROUND-TRUTH QUESTIONS
+# ============================================================
 
-    if not Output_File.exists():
-        return completed
+def load_ground_truth():
 
-    with open(Output_File, "r", encoding="utf-8") as file:
-        for line in file:
-            try:
-                result = json.loads(line)
+    ground_truth = {}
 
-                if result.get("status") == "success":
-                    completed.add((result["dataset_type"], result["image_id"], result["question_id"], result["model_id"]))
-            except Exception:
+    question_files = []
+
+    for dataset_name in Dataset_Folders:
+
+        question_folder = (
+            Dataset_Dir / dataset_name / "questions"
+        )
+
+        if not question_folder.exists():
+
+            print(
+                f"Warning: Question folder missing: {question_folder}"
+            )
+
+            continue
+
+        question_files.extend(
+            question_folder.glob("*.json")
+        )
+
+    print(
+        f"\nTotal question JSON files found: {len(question_files)}"
+    )
+
+    for question_file in question_files:
+
+        dataset_name = question_file.parent.parent.name
+
+        try:
+
+            with open(
+                question_file,
+                "r",
+                encoding="utf-8"
+            ) as file:
+
+                data = json.load(file)
+
+        except (json.JSONDecodeError, OSError) as error:
+
+            print(
+                f"Could not read {question_file.name}: {error}"
+            )
+
+            continue
+
+        question_records = extract_question_records(data)
+
+        for question_record in question_records:
+
+            question_id = clean_id(
+                get_field(
+                    question_record,
+                    Question_ID_Fields
+                )
+            )
+
+            image_id = clean_id(
+                get_field(
+                    question_record,
+                    Image_ID_Fields
+                )
+            )
+
+            if image_id is None:
+
+                image_id = clean_id(
+                    question_record.get("__inherited_image_id")
+                )
+
+            expected_answer = get_field(
+                question_record,
+                Answer_Fields
+            )
+
+            question_text = get_field(
+                question_record,
+                Question_Fields
+            )
+
+            question_type = get_field(
+                question_record,
+                Question_Type_Fields
+            )
+
+            ground_truth_value = get_field(
+                question_record,
+                Ground_Truth_Value_Fields
+            )
+
+            if not question_id:
                 continue
 
-    return completed
+            if image_id is None:
+                image_id = question_file.stem
 
-def save_result(result):
+            key = (
+                dataset_name,
+                image_id,
+                question_id
+            )
 
-    with open(Output_File, "a", encoding="utf-8") as file:
-        file.write(json.dumps(result, ensure_ascii=False) + "\n")
-        file.flush()
+            ground_truth[key] = {
+
+                "dataset": dataset_name,
+
+                "image_id": image_id,
+
+                "question_id": question_id,
+
+                "question": question_text,
+
+                "question_type": (
+                    question_type or "Uncategorized"
+                ),
+
+                "expected_answer": expected_answer,
+
+                "ground_truth_value": ground_truth_value
+
+            }
+
+    print(
+        f"Total ground-truth questions loaded: {len(ground_truth)}"
+    )
+
+    return ground_truth
 
 
-def run_evaluation():
+# ============================================================
+# 14. FIND GROUND TRUTH FOR A MODEL RESPONSE
+# ============================================================
 
-    print("\n" + "="*60)
-    print("Visual Task Factory")
-    print("AI Model Evaluator")
-    print("="*60)
+def find_ground_truth(record, ground_truth):
 
-    models = get_enabled_models()
+    dataset_name = get_field(
+        record,
+        [
+            "dataset_type",
+            "dataset",
+            "dataset_name",
+            "Dataset"
+        ]
+    )
 
-    if not models:
-        print("No models are enabled")
-        return
+    image_id = clean_id(
+        get_field(
+            record,
+            Image_ID_Fields
+        )
+    )
 
-    print("\nModels Enabled")
+    question_id = clean_id(
+        get_field(
+            record,
+            Question_ID_Fields
+        )
+    )
 
-    for name, info in models.items():
-        print(name, "->", info["model_id"])
+    if not image_id or not question_id:
 
-    completed = load_completed_records()
-    print("\nPreviously Completed : ", completed)
+        return None
 
-    new_evaluations = 0
+    if dataset_name:
 
-    for dataset_type in Dataset_Folds:
+        key = (
+            str(dataset_name),
+            image_id,
+            question_id
+        )
 
-        print("\n" + "-"*60)
-        print("Dataset : ", dataset_type)
-        print("-"*60)
+        if key in ground_truth:
 
-        records = load_dataset(dataset_type)
+            return ground_truth[key]
 
-        image_groups = {}
+    matches = [
+        value
+        for key, value in ground_truth.items()
+        if key[1] == image_id and key[2] == question_id
+    ]
+
+    if len(matches) == 1:
+
+        return matches[0]
+
+    return None
+
+
+# ============================================================
+# 15. VERIFY MODEL RESPONSES
+# ============================================================
+
+def verify_responses(
+    model_records,
+    ground_truth
+):
+
+    verified_records = []
+
+    missing_records = []
+
+    for record in model_records:
+
+        model_name = get_field(
+            record,
+            Model_Fields
+        )
+
+        predicted_answer = get_field(
+            record,
+            Response_Fields
+        )
+
+        status = get_field(
+            record,
+            Status_Fields
+        )
+
+        response_time = get_field(
+            record,
+            Response_Time_Fields
+        )
+
+        matched_question = find_ground_truth(
+            record,
+            ground_truth
+        )
+
+        if matched_question is None:
+
+            missing_records.append({
+
+                "original_record": record,
+
+                "reason": "Ground-truth question not found"
+
+            })
+
+            continue
+
+        expected_answer = matched_question["expected_answer"]
+
+        if expected_answer is None:
+
+            missing_records.append({
+
+                "original_record": record,
+
+                "reason": "Expected answer missing from question JSON"
+
+            })
+
+            continue
+
+        # ----------------------------------------------------
+        # Model/API error handling
+        # ----------------------------------------------------
+
+        if status is not None and str(status).lower() not in [
+            "success",
+            "successful",
+            "completed",
+            "ok"
+        ]:
+
+            verification_status = "model_error"
+
+            score = None
+
+            comparison_type = "not_compared"
+
+        elif predicted_answer is None or (
+            isinstance(predicted_answer, str)
+            and not predicted_answer.strip()
+        ):
+
+            verification_status = "model_error"
+
+            score = None
+
+            comparison_type = "empty_model_response"
+
+        else:
+
+            is_correct, comparison_type = compare_answers(
+
+                expected=expected_answer,
+
+                predicted=predicted_answer,
+
+                question_type=matched_question["question_type"],
+
+                ground_truth_value=matched_question[
+                    "ground_truth_value"
+                ],
+
+                question=matched_question["question"]
+
+            )
+
+            verification_status = (
+                "correct" if is_correct else "incorrect"
+            )
+
+            score = 1 if is_correct else 0
+
+        verified_record = {
+
+            "dataset": matched_question["dataset"],
+
+            "image_id": matched_question["image_id"],
+
+            "question_id": matched_question["question_id"],
+
+            "question": matched_question["question"],
+
+            "question_type": matched_question["question_type"],
+
+            "model_name": model_name or "Unknown",
+
+            "expected_answer": expected_answer,
+
+            "model_answer": predicted_answer,
+
+            "verification_status": verification_status,
+
+            "score": score,
+
+            "comparison_type": comparison_type,
+
+            "response_time": response_time
+
+        }
+
+        verified_records.append(verified_record)
+
+    return verified_records, missing_records
+
+
+# ============================================================
+# 16. SAVE JSONL RESULTS
+# ============================================================
+
+def save_jsonl(records, output_file):
+
+    with open(
+        output_file,
+        "w",
+        encoding="utf-8"
+    ) as file:
 
         for record in records:
-            image_key = (record["image_id"], record["image_path"])
 
-            if image_key not in image_groups:
-                image_groups[image_key] = []
-
-            image_groups[image_key].append(record)
-
-        if Max_Images_Per_Dataset is not None:
-            image_groups = dict(list(image_groups.items())[:Max_Images_Per_Dataset])
-
-        # if Max_Ques_Per_Dataset is not None:
-        #     records = records[:Max_Ques_Per_Dataset]
-
-        # for record in records:
-
-        #     print("\nImage : ", record["image_id"])
-        #     print("Question : ", record["question_id"])
-        #     print("Question Text : ", record["question"])
-
-        #     for model_name, model_info in models.items():
-
-        #         model_id = model_info["model_id"]
-        #         unique_key = (record["dataset_type"], record["image_id"], record["question_id"], model_id)
-
-        #         if unique_key in completed:
-        #             print(f"Skipping {model_name}: already completed")
-        #             continue
-
-        #         print(f"\nRunning {model_name}...")
-
-        #         model_result = evaluate_model(model_name, model_info, record)
-
-        #         result = {
-        #             "dataset_type": record["dataset_type"],
-        #             "image_id": record["image_id"],
-        #             "question_id": record["question_id"],
-        #             "image_path": record["image_path"],
-        #             "question": record["question"],
-        #             "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-        #             **model_result
-        #         }
-
-        #         save_result(result)
-        #         new_evaluations += 1
-
-        #         if result["status"] == "success":
-        #             completed.add(unique_key)
-        #             print("Answer : ", result["model_answer"])
-        #             print("Response TIme : ", result["response_time_seconds"], "seconds")
-        #         else:
-        #             print("Error : ", result["error"])
-
-        for image_index, (image_key, image_records) in enumerate(image_groups.items(), start=1):
-
-            image_id, image_path = image_key
-
-            print(f"\nImage {image_index}/{len(image_groups)}")
-            print("Image ID:", image_id)
-            print("Total Questions:", len(image_records))
-
-            for model_name, model_info in models.items():
-
-                for record in image_records:
-
-                    model_id = model_info["model_id"]
-                    unique_key = (record["dataset_type"], record["image_id"], record["question_id"], model_id)
-
-                    if unique_key in completed:
-                        print(f"Skipping {model_name}: already completed")
-                        continue
-
-                    print(f"\nRunning {model_name}...")
-
-                    model_result = evaluate_model(model_name, model_info, record)
-
-                    result = {
-                        "dataset_type": record["dataset_type"],
-                        "image_id": record["image_id"],
-                        "question_id": record["question_id"],
-                        "image_path": record["image_path"],
-                        "question": record["question"],
-                        "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-                        **model_result
-                    }
-
-                    save_result(result)
-                    new_evaluations += 1
-
-                    if result["status"] == "success":
-                        completed.add(unique_key)
-                        print("Answer : ", result["model_answer"])
-                        print("Response TIme : ", result["response_time_seconds"], "seconds")
-                    else:
-                        print("Error : ", result["error"])
+            file.write(
+                json.dumps(
+                    record,
+                    ensure_ascii=False
+                ) + "\n"
+            )
 
 
-    print("\n" + "="*60)
-    print("Evaluation Complete")
-    print("New Evaluations : ", new_evaluations)
-    print("Result File : ", Output_File)
-    print("="*60)
+# ============================================================
+# 17. CALCULATE ACCURACY
+# ============================================================
+
+def calculate_accuracy(records, group_field):
+
+    grouped = defaultdict(list)
+
+    for record in records:
+
+        if record["verification_status"] not in [
+            "correct",
+            "incorrect"
+        ]:
+
+            continue
+
+        group_name = record.get(
+            group_field,
+            "Unknown"
+        )
+
+        grouped[group_name].append(
+            record["score"]
+        )
+
+    summary = {}
+
+    for group_name, scores in grouped.items():
+
+        total = len(scores)
+
+        correct = sum(scores)
+
+        accuracy = (
+            correct / total
+        ) * 100 if total else 0
+
+        summary[group_name] = {
+
+            "total_evaluated": total,
+
+            "correct": correct,
+
+            "incorrect": total - correct,
+
+            "accuracy": round(accuracy, 2)
+
+        }
+
+    return summary
+
+
+# ============================================================
+# 18. GENERATE COMPLETE SUMMARY
+# ============================================================
+
+def generate_summary(records):
+
+    evaluated_records = [
+
+        record
+        for record in records
+        if record["verification_status"] in [
+            "correct",
+            "incorrect"
+        ]
+
+    ]
+
+    correct = sum(
+        record["score"] == 1
+        for record in evaluated_records
+    )
+
+    total = len(evaluated_records)
+
+    overall_accuracy = (
+        correct / total
+    ) * 100 if total else 0
+
+    model_summary = calculate_accuracy(
+        records,
+        "model_name"
+    )
+
+    dataset_summary = calculate_accuracy(
+        records,
+        "dataset"
+    )
+
+    question_type_summary = calculate_accuracy(
+        records,
+        "question_type"
+    )
+
+    model_errors = sum(
+        record["verification_status"] == "model_error"
+        for record in records
+    )
+
+    summary = {
+
+        "overall": {
+
+            "total_model_responses": len(records),
+
+            "total_evaluated": total,
+
+            "correct": correct,
+
+            "incorrect": total - correct,
+
+            "model_errors": model_errors,
+
+            "accuracy": round(overall_accuracy, 2)
+
+        },
+
+        "model_performance": model_summary,
+
+        "dataset_performance": dataset_summary,
+
+        "question_type_performance": question_type_summary
+
+    }
+
+    return summary
+
+
+# ============================================================
+# 19. SAVE SUMMARY AS JSON
+# ============================================================
+
+def save_summary(summary):
+
+    with open(
+        Summary_File,
+        "w",
+        encoding="utf-8"
+    ) as file:
+
+        json.dump(
+            summary,
+            file,
+            indent=4,
+            ensure_ascii=False
+        )
+
+
+# ============================================================
+# 20. EXPORT MODEL PERFORMANCE AS CSV
+# ============================================================
+
+def save_model_csv(summary):
+
+    csv_file = Results_Dir / "model_accuracy.csv"
+
+    model_summary = summary["model_performance"]
+
+    with open(
+        csv_file,
+        "w",
+        newline="",
+        encoding="utf-8"
+    ) as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow([
+            "Model",
+            "Total Evaluated",
+            "Correct",
+            "Incorrect",
+            "Accuracy"
+        ])
+
+        for model_name, values in model_summary.items():
+
+            writer.writerow([
+
+                model_name,
+
+                values["total_evaluated"],
+
+                values["correct"],
+
+                values["incorrect"],
+
+                values["accuracy"]
+
+            ])
+
+    print(
+        f"Model CSV saved: {csv_file}"
+    )
+
+
+# ============================================================
+# 21. MAIN EXECUTION
+# ============================================================
+
+def main():
+
+    print("\n===================================")
+    print("MODULE 5 - ANSWER VERIFICATION")
+    print("===================================")
+
+    model_records = load_model_responses()
+
+    ground_truth = load_ground_truth()
+
+    verified_records, missing_records = verify_responses(
+        model_records,
+        ground_truth
+    )
+
+    save_jsonl(
+        verified_records,
+        Verified_Results_File
+    )
+
+    save_jsonl(
+        missing_records,
+        Missing_Answers_File
+    )
+
+    summary = generate_summary(
+        verified_records
+    )
+
+    save_summary(summary)
+
+    save_model_csv(summary)
+
+    print("\n===================================")
+    print("VERIFICATION COMPLETED")
+    print("===================================")
+
+    print(
+        "\nOverall Accuracy:",
+        summary["overall"]["accuracy"],
+        "%"
+    )
+
+    print(
+        "Total Model Responses:",
+        summary["overall"]["total_model_responses"]
+    )
+
+    print(
+        "Total Evaluated:",
+        summary["overall"]["total_evaluated"]
+    )
+
+    print(
+        "Correct:",
+        summary["overall"]["correct"]
+    )
+
+    print(
+        "Incorrect:",
+        summary["overall"]["incorrect"]
+    )
+
+    print(
+        "Model Errors:",
+        summary["overall"]["model_errors"]
+    )
+
+    print(
+        "Missing Ground Truth:",
+        len(missing_records)
+    )
+
+    print(
+        "\nResults saved in:",
+        Results_Dir
+    )
+
 
 if __name__ == "__main__":
-    run_evaluation()
+
+    main()
