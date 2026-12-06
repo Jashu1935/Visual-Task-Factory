@@ -71,6 +71,8 @@ generator filenames may differ depending on the current implementation.
 ``` text
 Visual-Task-Factory/
 │
+├── dashboard/
+│   └── dashboard.py
 ├── dataset/
 │   ├── bar_charts/
 │   │   ├── images/
@@ -93,20 +95,31 @@ Visual-Task-Factory/
 │       ├── metadata/
 │       └── questions/
 │
+├── generators/
+│   ├── chart_generator.py
+│   ├── line_chart_generator.py
+│   ├── pie_chart_generator.py
+│   ├── shape_generator.py
+│   └── spatial_generator.py
+│
 ├── models/
 │   └── responses/
 │       └── model_responses.jsonl
 │
-├── evaluator/
-│   ├── verifier.py
+├── question_evaluator/
+│   ├── evaluator.py
 │   └── results/
 │       ├── verified_results.jsonl
 │       ├── evaluation_summary.json
 │       ├── model_accuracy.csv
 │       └── missing_ground_truth.jsonl
 │
-├── module_6/
-│   └── dashboard.py
+├── question_generator/
+│   ├── chart_question_generator.py
+│   ├── line_question_generator.py
+│   ├── pie_question_generator.py
+│   ├── shape_question_generator.py
+│   └── spatial_question_generator.py
 │
 ├── requirements.txt
 └── README.md
@@ -310,8 +323,3 @@ failure cases, improve generalization, and complete end-to-end testing.
 Contributions and improvements are welcome. Before submitting changes,
 test the affected dataset generator, inference component, or evaluator
 and document any changes to file formats or expected fields.
-
-## License
-
-Add the license and usage terms applicable to this repository before
-publishing or distributing it.
