@@ -1,0 +1,12 @@
+# API keys
+models/.env
+models/.env.*
+!models/.env.example
+
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
