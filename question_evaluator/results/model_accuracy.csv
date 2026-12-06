@@ -1,3 +1,4 @@
 Model,Total Evaluated,Correct,Incorrect,Accuracy
-Qwen2.5-VL,758,492,266,64.91
-MiniCPM-V,758,424,334,55.94
+Minicpm,149,65,84,43.62
+LLaVA,18,4,14,22.22
+Qwen2.5-VL,150,103,47,68.67

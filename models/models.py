@@ -28,17 +28,18 @@ Dataset_Folds = {
     "pie_charts": "pie_charts" 
 }
 
-# Open_Source_Models = {
-#     "Qwen2.5-VL": "qwen2.5vl:3b",
-#     "Granite-Vision": "granite3.2-vision:2b",
-#     "MiniCPM-V": "minicpm-v",
-#     "LLaVA": "llava:7b",
-#     "Gemma3": "gemma3:4b"
-# }
-
 Open_Source_Models = {
-    "Gemma3": "gemma3:4b"
+    "Qwen2.5-VL": "qwen2.5vl:3b",
+    "Granite-Vision": "granite3.2-vision:2b",
+    "MiniCPM-V": "minicpm-v",
+    "LLaVA": "llava:7b",
+    "Gemma3": "gemma3:4b",
+    "Minicpm": "minicpm-v4.6"
 }
+
+# Open_Source_Models = {
+#     "Qwen2.5-VL": "qwen2.5vl:3b"
+# }
 
 GPT_Model = "gpt-5.5"
 Gemini_Model = "gemini-3.8-flash"
@@ -47,7 +48,7 @@ Enable_Open_Source = True
 Enable_GPT = False
 Enable_Gemini = False
 
-Max_Images_Per_Dataset = 10
+Max_Images_Per_Dataset = 2
 Temperature = 0
 
 Image_Extens = [".png", ".jpg", ".jpeg", ".webp"]

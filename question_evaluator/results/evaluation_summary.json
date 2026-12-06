@@ -1,214 +1,220 @@
 {
     "overall": {
-        "total_model_responses": 1516,
-        "total_evaluated": 1516,
-        "correct": 916,
-        "incorrect": 600,
-        "model_errors": 0,
-        "accuracy": 60.42
+        "total_model_responses": 318,
+        "total_evaluated": 317,
+        "correct": 172,
+        "incorrect": 145,
+        "model_errors": 1,
+        "accuracy": 54.26
     },
     "model_performance": {
-        "Qwen2.5-VL": {
-            "total_evaluated": 758,
-            "correct": 492,
-            "incorrect": 266,
-            "accuracy": 64.91
+        "Minicpm": {
+            "total_evaluated": 149,
+            "correct": 65,
+            "incorrect": 84,
+            "accuracy": 43.62
         },
-        "MiniCPM-V": {
-            "total_evaluated": 758,
-            "correct": 424,
-            "incorrect": 334,
-            "accuracy": 55.94
+        "LLaVA": {
+            "total_evaluated": 18,
+            "correct": 4,
+            "incorrect": 14,
+            "accuracy": 22.22
+        },
+        "Qwen2.5-VL": {
+            "total_evaluated": 150,
+            "correct": 103,
+            "incorrect": 47,
+            "accuracy": 68.67
         }
     },
     "dataset_performance": {
         "bar_charts": {
-            "total_evaluated": 380,
-            "correct": 359,
-            "incorrect": 21,
-            "accuracy": 94.47
+            "total_evaluated": 94,
+            "correct": 69,
+            "incorrect": 25,
+            "accuracy": 73.4
         },
         "shapes": {
-            "total_evaluated": 180,
-            "correct": 105,
-            "incorrect": 75,
-            "accuracy": 58.33
+            "total_evaluated": 35,
+            "correct": 27,
+            "incorrect": 8,
+            "accuracy": 77.14
         },
         "spatial": {
-            "total_evaluated": 456,
-            "correct": 206,
-            "incorrect": 250,
-            "accuracy": 45.18
+            "total_evaluated": 88,
+            "correct": 28,
+            "incorrect": 60,
+            "accuracy": 31.82
         },
         "line_charts": {
-            "total_evaluated": 180,
-            "correct": 90,
-            "incorrect": 90,
-            "accuracy": 50.0
+            "total_evaluated": 36,
+            "correct": 17,
+            "incorrect": 19,
+            "accuracy": 47.22
         },
         "pie_charts": {
-            "total_evaluated": 320,
-            "correct": 156,
-            "incorrect": 164,
-            "accuracy": 48.75
+            "total_evaluated": 64,
+            "correct": 31,
+            "incorrect": 33,
+            "accuracy": 48.44
         }
     },
     "question_type_performance": {
         "maximum_identification": {
-            "total_evaluated": 60,
-            "correct": 56,
-            "incorrect": 4,
-            "accuracy": 93.33
+            "total_evaluated": 13,
+            "correct": 12,
+            "incorrect": 1,
+            "accuracy": 92.31
         },
         "minimum_identification": {
-            "total_evaluated": 60,
-            "correct": 55,
-            "incorrect": 5,
-            "accuracy": 91.67
+            "total_evaluated": 13,
+            "correct": 11,
+            "incorrect": 2,
+            "accuracy": 84.62
         },
         "value_retrieval": {
-            "total_evaluated": 140,
-            "correct": 88,
-            "incorrect": 52,
-            "accuracy": 62.86
+            "total_evaluated": 32,
+            "correct": 19,
+            "incorrect": 13,
+            "accuracy": 59.38
         },
         "comparison": {
-            "total_evaluated": 120,
-            "correct": 116,
-            "incorrect": 4,
-            "accuracy": 96.67
+            "total_evaluated": 30,
+            "correct": 19,
+            "incorrect": 11,
+            "accuracy": 63.33
         },
         "difference_calculation": {
-            "total_evaluated": 180,
-            "correct": 108,
-            "incorrect": 72,
-            "accuracy": 60.0
+            "total_evaluated": 42,
+            "correct": 22,
+            "incorrect": 20,
+            "accuracy": 52.38
         },
         "ranking": {
-            "total_evaluated": 60,
-            "correct": 38,
-            "incorrect": 22,
-            "accuracy": 63.33
+            "total_evaluated": 12,
+            "correct": 9,
+            "incorrect": 3,
+            "accuracy": 75.0
         },
         "shape_counting": {
-            "total_evaluated": 60,
-            "correct": 38,
-            "incorrect": 22,
-            "accuracy": 63.33
+            "total_evaluated": 12,
+            "correct": 11,
+            "incorrect": 1,
+            "accuracy": 91.67
         },
         "color_counting": {
-            "total_evaluated": 60,
-            "correct": 39,
-            "incorrect": 21,
-            "accuracy": 65.0
+            "total_evaluated": 12,
+            "correct": 11,
+            "incorrect": 1,
+            "accuracy": 91.67
         },
         "shapes_identification": {
-            "total_evaluated": 20,
-            "correct": 11,
-            "incorrect": 9,
-            "accuracy": 55.0
+            "total_evaluated": 4,
+            "correct": 1,
+            "incorrect": 3,
+            "accuracy": 25.0
         },
         "most_frequent_shape": {
-            "total_evaluated": 20,
-            "correct": 8,
-            "incorrect": 12,
-            "accuracy": 40.0
+            "total_evaluated": 3,
+            "correct": 1,
+            "incorrect": 2,
+            "accuracy": 33.33
         },
         "total_shape_counting": {
-            "total_evaluated": 20,
-            "correct": 9,
-            "incorrect": 11,
-            "accuracy": 45.0
+            "total_evaluated": 4,
+            "correct": 3,
+            "incorrect": 1,
+            "accuracy": 75.0
         },
         "left_right": {
-            "total_evaluated": 80,
-            "correct": 57,
-            "incorrect": 23,
-            "accuracy": 71.25
+            "total_evaluated": 16,
+            "correct": 7,
+            "incorrect": 9,
+            "accuracy": 43.75
         },
         "above_below": {
-            "total_evaluated": 80,
-            "correct": 36,
-            "incorrect": 44,
-            "accuracy": 45.0
+            "total_evaluated": 16,
+            "correct": 5,
+            "incorrect": 11,
+            "accuracy": 31.25
         },
         "nearest_object": {
-            "total_evaluated": 60,
-            "correct": 22,
-            "incorrect": 38,
-            "accuracy": 36.67
+            "total_evaluated": 12,
+            "correct": 1,
+            "incorrect": 11,
+            "accuracy": 8.33
         },
         "farthest_object": {
-            "total_evaluated": 60,
-            "correct": 10,
-            "incorrect": 50,
+            "total_evaluated": 12,
+            "correct": 2,
+            "incorrect": 10,
             "accuracy": 16.67
         },
         "relative_spatial": {
-            "total_evaluated": 76,
-            "correct": 35,
-            "incorrect": 41,
-            "accuracy": 46.05
+            "total_evaluated": 16,
+            "correct": 3,
+            "incorrect": 13,
+            "accuracy": 18.75
         },
         "between": {
-            "total_evaluated": 40,
-            "correct": 22,
-            "incorrect": 18,
-            "accuracy": 55.0
+            "total_evaluated": 4,
+            "correct": 1,
+            "incorrect": 3,
+            "accuracy": 25.0
         },
         "spatial_counting": {
-            "total_evaluated": 60,
-            "correct": 24,
-            "incorrect": 36,
-            "accuracy": 40.0
+            "total_evaluated": 12,
+            "correct": 9,
+            "incorrect": 3,
+            "accuracy": 75.0
         },
         "pairwise_comparison": {
-            "total_evaluated": 60,
-            "correct": 41,
-            "incorrect": 19,
-            "accuracy": 68.33
+            "total_evaluated": 12,
+            "correct": 5,
+            "incorrect": 7,
+            "accuracy": 41.67
         },
         "maximum_increase": {
-            "total_evaluated": 20,
-            "correct": 8,
-            "incorrect": 12,
-            "accuracy": 40.0
+            "total_evaluated": 4,
+            "correct": 2,
+            "incorrect": 2,
+            "accuracy": 50.0
         },
         "maximum_decrease": {
-            "total_evaluated": 20,
-            "correct": 9,
-            "incorrect": 11,
-            "accuracy": 45.0
+            "total_evaluated": 4,
+            "correct": 1,
+            "incorrect": 3,
+            "accuracy": 25.0
         },
         "overall_trend": {
-            "total_evaluated": 20,
-            "correct": 5,
-            "incorrect": 15,
+            "total_evaluated": 4,
+            "correct": 1,
+            "incorrect": 3,
             "accuracy": 25.0
         },
         "percentage_retrieval": {
-            "total_evaluated": 40,
-            "correct": 39,
-            "incorrect": 1,
-            "accuracy": 97.5
+            "total_evaluated": 8,
+            "correct": 8,
+            "incorrect": 0,
+            "accuracy": 100.0
         },
         "total_calculation": {
-            "total_evaluated": 20,
+            "total_evaluated": 4,
             "correct": 0,
-            "incorrect": 20,
+            "incorrect": 4,
             "accuracy": 0.0
         },
         "percentage_comparison": {
-            "total_evaluated": 40,
-            "correct": 20,
-            "incorrect": 20,
-            "accuracy": 50.0
+            "total_evaluated": 8,
+            "correct": 2,
+            "incorrect": 6,
+            "accuracy": 25.0
         },
         "combined_contribution": {
-            "total_evaluated": 40,
-            "correct": 22,
-            "incorrect": 18,
-            "accuracy": 55.0
+            "total_evaluated": 8,
+            "correct": 6,
+            "incorrect": 2,
+            "accuracy": 75.0
         }
     }
 }

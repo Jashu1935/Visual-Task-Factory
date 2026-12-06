@@ -5,18 +5,9 @@ from pathlib import Path
 from collections import defaultdict
 
 
-# ============================================================
-# 1. PROJECT PATHS
-# ============================================================
-
 Parent_Dir = Path(__file__).resolve().parent.parent
-
 Dataset_Dir = Parent_Dir / "dataset"
-
-Models_Results = (
-    Parent_Dir / "models" / "responses" / "model_responses.jsonl"
-)
-
+Models_Results = (Parent_Dir / "models" / "responses" / "model_responses.jsonl")
 Evaluator_Dir = Path(__file__).resolve().parent
 
 Results_Dir = Evaluator_Dir / "results"
@@ -26,11 +17,6 @@ Verified_Results_File = Results_Dir / "verified_results.jsonl"
 Summary_File = Results_Dir / "evaluation_summary.json"
 Missing_Answers_File = Results_Dir / "missing_ground_truth.jsonl"
 
-
-# ============================================================
-# 2. DATASET FOLDERS
-# ============================================================
-
 Dataset_Folders = {
     "bar_charts": "bar_charts",
     "shapes": "shapes",
@@ -39,22 +25,9 @@ Dataset_Folders = {
     "pie_charts": "pie_charts"
 }
 
-
-# ============================================================
-# 3. POSSIBLE JSON FIELD NAMES
-# ============================================================
-
-Question_ID_Fields = [
-    "Question ID", "question_id", "Question_ID", "id"
-]
-
-Image_ID_Fields = [
-    "Image ID", "image_id", "Image_ID"
-]
-
-Question_Fields = [
-    "Question", "question", "query"
-]
+Question_ID_Fields = ["Question ID", "question_id", "Question_ID", "id"]
+Image_ID_Fields = ["Image ID", "image_id", "Image_ID"]
+Question_Fields = ["Question", "question", "query"]
 
 Answer_Fields = [
     "Answer",
@@ -64,8 +37,7 @@ Answer_Fields = [
     "answer",
     "correct_answer",
     "expected_answer",
-    "ground_truth"
-]
+    "ground_truth"]
 
 Ground_Truth_Value_Fields = [
     "Ground Truth Value",
@@ -81,9 +53,7 @@ Question_Type_Fields = [
     "category"
 ]
 
-Model_Fields = [
-    "model_name", "Model Name", "model", "Model"
-]
+Model_Fields = ["model_name", "Model Name", "model", "Model"]
 
 Response_Fields = [
     "model_answer",
@@ -96,9 +66,7 @@ Response_Fields = [
     "model_responses"
 ]
 
-Status_Fields = [
-    "status", "Status"
-]
+Status_Fields = ["status", "Status"]
 
 Response_Time_Fields = [
     "response_time_seconds",
@@ -106,10 +74,6 @@ Response_Time_Fields = [
     "Response Time"
 ]
 
-
-# ============================================================
-# 4. HELPER FUNCTIONS
-# ============================================================
 
 def get_field(data, possible_fields):
 
@@ -181,11 +145,6 @@ def extract_answer_segment(text):
 
     return text.strip()
 
-
-# ============================================================
-# 5. CATEGORY-VALUE EXTRACTION
-# ============================================================
-
 def extract_category_value_pairs(text):
 
     if not isinstance(text, str):
@@ -254,11 +213,6 @@ def extract_category_order(text, categories):
         for _, category in positions
     ]
 
-
-# ============================================================
-# 6. BOOLEAN ANSWER COMPARISON
-# ============================================================
-
 def compare_boolean(expected, predicted):
 
     predicted_text = extract_answer_segment(
@@ -284,10 +238,6 @@ def compare_boolean(expected, predicted):
     )
 
 
-# ============================================================
-# 7. NUMERIC ANSWER COMPARISON
-# ============================================================
-
 def compare_numeric(
     expected,
     predicted,
@@ -301,9 +251,6 @@ def compare_numeric(
     except (ValueError, TypeError):
         return False, "invalid_expected_numeric"
 
-    # --------------------------------------------------------
-    # Check category-value pairs first
-    # --------------------------------------------------------
 
     pairs = extract_category_value_pairs(
         str(predicted)
@@ -325,10 +272,6 @@ def compare_numeric(
                     "category_numeric_match"
                 )
 
-    # --------------------------------------------------------
-    # Extract the final answer
-    # --------------------------------------------------------
-
     answer_segment = extract_answer_segment(
         str(predicted)
     )
@@ -336,9 +279,6 @@ def compare_numeric(
     numbers = extract_numeric_values(
         answer_segment
     )
-
-    # Avoid accepting a matching number from a response
-    # containing several unrelated numerical values.
 
     if len(numbers) != 1:
 
@@ -359,10 +299,6 @@ def compare_numeric(
     return is_correct, "numeric_match"
 
 
-# ============================================================
-# 8. CATEGORY ANSWER COMPARISON
-# ============================================================
-
 def compare_categories(
     expected,
     predicted,
@@ -382,9 +318,6 @@ def compare_categories(
         str(predicted)
     )
 
-    # --------------------------------------------------------
-    # Maximum and minimum identification
-    # --------------------------------------------------------
 
     if pairs and question_type in [
         "maximum_identification",
@@ -410,9 +343,6 @@ def compare_categories(
             "category_value_extreme_match"
         )
 
-    # --------------------------------------------------------
-    # Direct category identification
-    # --------------------------------------------------------
 
     predicted_categories = set()
 
@@ -441,10 +371,6 @@ def compare_categories(
     return False, "category_mismatch"
 
 
-# ============================================================
-# 9. TIE-AWARE RANKING COMPARISON
-# ============================================================
-
 def compare_ranking(
     expected,
     predicted,
@@ -460,11 +386,6 @@ def compare_ranking(
         for category in expected
     ]
 
-    # --------------------------------------------------------
-    # FALLBACK:
-    # If numerical ground-truth values are unavailable,
-    # use exact ranking order.
-    # --------------------------------------------------------
 
     if not isinstance(ground_truth_value, dict):
 
@@ -479,9 +400,6 @@ def compare_ranking(
 
         return False, "ranking_order_mismatch"
 
-    # --------------------------------------------------------
-    # TIE-AWARE RANKING
-    # --------------------------------------------------------
 
     value_map = {}
 
@@ -508,8 +426,6 @@ def compare_ranking(
         list(value_map.keys())
     )
 
-    # Every expected category must appear exactly once.
-
     if len(predicted_order) != len(expected_categories):
 
         return False, "ranking_category_count_mismatch"
@@ -523,8 +439,6 @@ def compare_ranking(
         for category in predicted_order
     ]
 
-    # Descending order; tied values may appear either way.
-
     is_descending = all(
         predicted_values[i] >= predicted_values[i + 1]
         for i in range(len(predicted_values) - 1)
@@ -535,11 +449,6 @@ def compare_ranking(
         return True, "tie_aware_ranking_match"
 
     return False, "ranking_order_mismatch"
-
-
-# ============================================================
-# 10. MAIN ANSWER COMPARISON
-# ============================================================
 
 def compare_answers(
     expected,
@@ -563,20 +472,12 @@ def compare_answers(
         else ""
     )
 
-    # --------------------------------------------------------
-    # Boolean comparison
-    # --------------------------------------------------------
-
     if isinstance(expected, bool):
 
         return compare_boolean(
             expected,
             predicted
         )
-
-    # --------------------------------------------------------
-    # Ranking comparison
-    # --------------------------------------------------------
 
     if question_type == "ranking":
 
@@ -586,9 +487,6 @@ def compare_answers(
             ground_truth_value
         )
 
-    # --------------------------------------------------------
-    # Multiple-category comparison
-    # --------------------------------------------------------
 
     if isinstance(expected, list):
 
@@ -603,15 +501,7 @@ def compare_answers(
                 question_type
             )
 
-    # --------------------------------------------------------
-    # Numeric comparison
-    # --------------------------------------------------------
-
     if isinstance(expected, (int, float)):
-
-        # Percentage tolerance:
-        # 13.92 and 13.9% should be treated as equivalent
-        # within a tolerance of approximately 0.05.
 
         question_text = (
             str(question).lower()
@@ -637,10 +527,6 @@ def compare_answers(
             tolerance
         )
 
-    # --------------------------------------------------------
-    # Text comparison
-    # --------------------------------------------------------
-
     expected_text = normalize_text(expected)
 
     predicted_text = normalize_text(
@@ -652,11 +538,6 @@ def compare_answers(
         return True, "exact_match"
 
     return False, "text_mismatch"
-
-
-# ============================================================
-# 11. LOAD MODEL RESPONSES
-# ============================================================
 
 def load_model_responses():
 
@@ -696,11 +577,6 @@ def load_model_responses():
     )
 
     return records
-
-
-# ============================================================
-# 12. EXTRACT QUESTION RECORDS FROM JSON
-# ============================================================
 
 def extract_question_records(
     data,
@@ -765,11 +641,6 @@ def extract_question_records(
                     )
 
     return extracted
-
-
-# ============================================================
-# 13. LOAD GROUND-TRUTH QUESTIONS
-# ============================================================
 
 def load_ground_truth():
 
@@ -903,11 +774,6 @@ def load_ground_truth():
 
     return ground_truth
 
-
-# ============================================================
-# 14. FIND GROUND TRUTH FOR A MODEL RESPONSE
-# ============================================================
-
 def find_ground_truth(record, ground_truth):
 
     dataset_name = get_field(
@@ -961,11 +827,6 @@ def find_ground_truth(record, ground_truth):
         return matches[0]
 
     return None
-
-
-# ============================================================
-# 15. VERIFY MODEL RESPONSES
-# ============================================================
 
 def verify_responses(
     model_records,
@@ -1028,10 +889,6 @@ def verify_responses(
             })
 
             continue
-
-        # ----------------------------------------------------
-        # Model/API error handling
-        # ----------------------------------------------------
 
         if status is not None and str(status).lower() not in [
             "success",
@@ -1113,11 +970,6 @@ def verify_responses(
 
     return verified_records, missing_records
 
-
-# ============================================================
-# 16. SAVE JSONL RESULTS
-# ============================================================
-
 def save_jsonl(records, output_file):
 
     with open(
@@ -1134,11 +986,6 @@ def save_jsonl(records, output_file):
                     ensure_ascii=False
                 ) + "\n"
             )
-
-
-# ============================================================
-# 17. CALCULATE ACCURACY
-# ============================================================
 
 def calculate_accuracy(records, group_field):
 
@@ -1187,11 +1034,6 @@ def calculate_accuracy(records, group_field):
         }
 
     return summary
-
-
-# ============================================================
-# 18. GENERATE COMPLETE SUMMARY
-# ============================================================
 
 def generate_summary(records):
 
@@ -1265,11 +1107,6 @@ def generate_summary(records):
 
     return summary
 
-
-# ============================================================
-# 19. SAVE SUMMARY AS JSON
-# ============================================================
-
 def save_summary(summary):
 
     with open(
@@ -1284,11 +1121,6 @@ def save_summary(summary):
             indent=4,
             ensure_ascii=False
         )
-
-
-# ============================================================
-# 20. EXPORT MODEL PERFORMANCE AS CSV
-# ============================================================
 
 def save_model_csv(summary):
 
@@ -1332,11 +1164,6 @@ def save_model_csv(summary):
     print(
         f"Model CSV saved: {csv_file}"
     )
-
-
-# ============================================================
-# 21. MAIN EXECUTION
-# ============================================================
 
 def main():
 

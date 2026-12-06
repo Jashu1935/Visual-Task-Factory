@@ -6,25 +6,9 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
-
-# ============================================================
-# 1. PROJECT PATHS
-# ============================================================
-
 Parent_Dir = Path(__file__).resolve().parent.parent
-
-Results_Dir = (
-    Parent_Dir / "question_evaluator" / "results"
-)
-
-Verified_Results_File = (
-    Results_Dir / "verified_results.jsonl"
-)
-
-
-# ============================================================
-# 2. PAGE CONFIGURATION
-# ============================================================
+Results_Dir = (Parent_Dir / "question_evaluator" / "results")
+Verified_Results_File = (Results_Dir / "verified_results.jsonl")
 
 st.set_page_config(
 
@@ -37,11 +21,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 
 )
-
-
-# ============================================================
-# 3. CUSTOM PAGE TITLE
-# ============================================================
 
 st.title("Visual Task Factory")
 
@@ -56,10 +35,6 @@ st.markdown(
 
 st.divider()
 
-
-# ============================================================
-# 4. LOAD VERIFIED RESULTS
-# ============================================================
 
 @st.cache_data
 def load_results(file_path):
@@ -98,10 +73,6 @@ df = load_results(
 )
 
 
-# ============================================================
-# 5. CHECK DATA AVAILABILITY
-# ============================================================
-
 if df.empty:
 
     st.warning(
@@ -133,11 +104,6 @@ if missing_columns:
 
     st.stop()
 
-
-# ============================================================
-# 6. DATA PREPROCESSING
-# ============================================================
-
 df["response_time"] = pd.to_numeric(
     df.get(
         "response_time",
@@ -151,7 +117,6 @@ df["score"] = pd.to_numeric(
     errors="coerce"
 )
 
-# Only successful comparisons count toward accuracy.
 
 evaluated_df = df[
     df["verification_status"].isin([
@@ -168,10 +133,6 @@ if evaluated_df.empty:
 
     st.stop()
 
-
-# ============================================================
-# 7. SIDEBAR FILTERS
-# ============================================================
 
 st.sidebar.header("Dashboard Filters")
 
@@ -242,11 +203,6 @@ if filtered_df.empty:
 
     st.stop()
 
-
-# ============================================================
-# 8. OVERALL PERFORMANCE
-# ============================================================
-
 st.header("Overall Performance")
 
 
@@ -306,10 +262,6 @@ col4.metric(
 
 st.divider()
 
-
-# ============================================================
-# 9. MODEL-WISE ACCURACY
-# ============================================================
 
 st.header("Model Comparison")
 
@@ -417,10 +369,6 @@ st.dataframe(
 st.divider()
 
 
-# ============================================================
-# 10. DATASET-WISE PERFORMANCE
-# ============================================================
-
 st.header("Dataset Performance")
 
 
@@ -507,10 +455,6 @@ st.plotly_chart(
 st.divider()
 
 
-# ============================================================
-# 11. MODEL VS DATASET HEATMAP
-# ============================================================
-
 st.header("Model vs Dataset Performance")
 
 
@@ -564,11 +508,6 @@ st.plotly_chart(
 
 
 st.divider()
-
-
-# ============================================================
-# 12. QUESTION-TYPE PERFORMANCE
-# ============================================================
 
 st.header("Question Type Analysis")
 
@@ -656,10 +595,6 @@ st.plotly_chart(
 st.divider()
 
 
-# ============================================================
-# 13. RESPONSE TIME ANALYSIS
-# ============================================================
-
 st.header("Model Response Time Analysis")
 
 
@@ -746,11 +681,6 @@ else:
 
 st.divider()
 
-
-# ============================================================
-# 14. CORRECT VS INCORRECT DISTRIBUTION
-# ============================================================
-
 st.header("Answer Distribution")
 
 
@@ -808,11 +738,6 @@ st.plotly_chart(
 
 
 st.divider()
-
-
-# ============================================================
-# 15. INCORRECT ANSWER ANALYSIS
-# ============================================================
 
 st.header("Incorrect Answer Analysis")
 
@@ -883,11 +808,6 @@ else:
 
 st.divider()
 
-
-# ============================================================
-# 16. COMPLETE RESULTS TABLE
-# ============================================================
-
 st.header("Complete Evaluation Records")
 
 
@@ -900,11 +820,6 @@ st.dataframe(
     hide_index=True
 
 )
-
-
-# ============================================================
-# 17. DOWNLOAD REPORTS
-# ============================================================
 
 st.header("Download Evaluation Reports")
 
@@ -948,10 +863,6 @@ st.download_button(
 
 )
 
-
-# ============================================================
-# 18. FOOTER
-# ============================================================
 
 st.divider()
 
